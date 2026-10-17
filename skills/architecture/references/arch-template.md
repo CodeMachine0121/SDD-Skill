@@ -88,4 +88,4 @@ Every PRD acceptance-criteria scenario maps to the component(s) that fulfill it.
 ## 8. Risks & Open Decisions
 
 - **Risks / trade-offs:** [where this design accepts a cost, and why it's acceptable].
-- **Open decisions (for implementation):** [anything left `TBD` that `/tdd` must resolve].
+- **Open decisions (for implementation):** [anything left `TBD` that `/implement` must resolve].

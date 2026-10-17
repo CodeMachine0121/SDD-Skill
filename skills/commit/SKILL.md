@@ -4,10 +4,10 @@ description: >
   The commit convention for this workflow — English Conventional Commits, one
   commit per completed TDD cycle or app integration, and no SDD identifiers
   (test-case ids, AC numbers, document names) in the message. Use it standalone
-  to stage and commit the current work, or as the convention that /tdd and
-  /implement follow for every commit they make.
+  to stage and commit the current work, or as the convention that /implement
+  follows for every commit it makes, in either mode.
   Triggered by: "commit", "/commit", "commit this", "write a commit message",
-  and by every commit made inside /tdd and /implement.
+  and by every commit made inside /implement (either mode).
 ---
 
 ## The four rules

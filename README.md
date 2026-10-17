@@ -80,9 +80,9 @@ The **"how"** stage that PRD deliberately leaves out. Reads the feature's `PRD.m
 ---
 
 ### `implement` — Implementation Entry Point (pick your discipline)
-The stage where the feature actually gets built. Reads the same two documents as `tdd` — `PRD.md` and `ARCH.md` — and lets you choose **how** to get there:
+The stage where the feature actually gets built. Reads exactly two documents — `PRD.md` (acceptance criteria) and `ARCH.md` (the technical design) — and lets you choose **how** to get there:
 
-- **TDD mode** — hands off to the `tdd` skill: red-green-refactor, one case at a time
+- **TDD mode** — red-green-refactor, one case at a time: a test plan from the PRD scenarios, then failing test → minimum code → refactor → commit, per case. Progress is tracked so a session can resume mid-cycle
 - **Code-first mode** — build the slice whole, then cover it (Ousterhout's "write the unit, then test it")
 
 Why the choice exists: TDD's small steps are a **human** discipline — they shrink the problem until it fits in *our* working memory. Uncle Bob, TDD's loudest advocate, has [said so himself](https://www.youtube.com/watch?v=zcLPGC-tvgk): that constraint is about human short-term memory, and imposing it on a model that holds the entire feature at once is not obviously wise — provided you still land at 100% coverage.
@@ -99,20 +99,8 @@ Without those, "test-after" degrades into tests that describe whatever the code 
 
 ---
 
-### `tdd` — Test-Driven Implementation
-The red-green-refactor engine — callable directly, or as `implement`'s TDD mode. Implements a feature against exactly two documents — `PRD.md` (acceptance criteria) and `ARCH.md` (the technical design) — through red-green-refactor cycles.
-
-1. Parses the PRD's Gherkin scenarios into atomic test cases, mapped to the components in `ARCH.md`
-2. Presents the test plan for your review
-3. Runs one test case at a time: write failing test → make it pass → refactor
-4. **Commits every cycle** (and every app integration separately) — through the shared `commit` skill
-
-Tracks progress in SQL so sessions can be resumed mid-cycle.
-
----
-
 ### `commit` — Commit Convention
-The commit rules, extracted once and shared by `tdd` and `implement` so the log looks the same no matter which discipline built the feature. Also runnable standalone as `/commit` on a dirty tree.
+The commit rules, extracted once and shared by both `implement` modes so the log looks the same no matter which discipline built the feature. Also runnable standalone as `/commit` on a dirty tree.
 
 - **Conventional Commits** — `type(scope): summary`, imperative, scope in UL-Map vocabulary
 - **One commit per unit of work** — a completed TDD cycle (test + implementation together), or one app integration (composition root / DI / route / config) on its own
@@ -261,8 +249,7 @@ Never put the key in this repo, a `SKILL.md`, `.sdd/`, or a project's committed 
 | `prd` | `/prd`, `/prd project` | `.sdd/{date}-{feature}/PRD.md` or `.sdd/PROJECT.md` |
 | `visionize` | `/visionize` | `.sdd/{date}-{feature}/VISION.html` |
 | `architecture` | `/architecture`, `/arch` | `.sdd/{date}-{feature}/ARCH.md` |
-| `implement` | `/implement`, `/implement code-first` | implementation + tests (mode of your choice) |
-| `tdd` | `/tdd` | implementation + tests (red-green-refactor) |
+| `implement` | `/implement`, `/implement code-first`, `/implement tdd` | implementation + tests (mode of your choice) |
 | `commit` | `/commit` | commits, English Conventional Commits, one per unit of work |
 | `contract` | `/contract` | `.sdd/{feature}/CONTRACT.md` |
 | `improve-codebase` | `/improve-codebase` | refactored modules + interface tests |

@@ -60,7 +60,7 @@ Check for existing rows matching this PRD first → if found, ask to resume or r
 
 ## Phase 3 · COVER 🧪 — write the tests
 
-Per [test-design.md](../../tdd/references/test-design.md): behavior through the public
+Per [test-design.md](test-design.md): behavior through the public
 API only, AAA structure, one observable outcome per test, mock only boundaries.
 
 **The rule that makes test-after honest:**
@@ -151,7 +151,7 @@ Rules:
 
 ## Phase 6 · REFACTOR 🔵
 
-Apply [refactor.md](../../tdd/references/refactor.md). Run **all module tests** after each
+Apply [refactor.md](refactor.md). Run **all module tests** after each
 move; stop if any fail. Behavior must not change — the tests from Phase 3 are now the net
 that lets you move safely, which is the payoff for having written them properly.
 

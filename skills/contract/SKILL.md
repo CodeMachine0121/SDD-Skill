@@ -31,7 +31,7 @@ matrix surfaces that.
 
 This is a **static conformance audit**. It reasons about the test code and the
 production code against the oracle; it does **not** write new probes or execute
-scenarios it invents — that would mutate the project and belongs to `/tdd`. It
+scenarios it invents — that would mutate the project and belongs to `/implement`. It
 *may optionally* run the single test already mapped to a clause as a corroborating
 signal, but the verdict comes from the oracle comparison, never from pass/fail.
 
@@ -185,7 +185,7 @@ Then derive the clause's **Status** (the script applies this same table to Jev's
 | 🟠 `mis-asserted` | code `produces-oracle` but the test is `mis-asserted` or `shallow` — the green light is not trustworthy; fix the test |
 | 🟡 `partial` | code `produces-oracle` but `no-test` |
 | ❌ `gap` | `not-implemented` |
-| ❔ `unclear` | code audit is `unclear` — cannot judge by reading; confirm via `/tdd` |
+| ❔ `unclear` | code audit is `unclear` — cannot judge by reading; confirm via `/implement tdd` |
 | ⚠️ `orphan` | code/behavior mapping to **no** clause (recorded separately) |
 
 For orphans, scan the implementation's public surface for behavior that no clause explains. Classify each:
@@ -213,7 +213,7 @@ Violations:   BR-1        ← code produces the wrong outcome, fix first
 Mis-asserted: AC-3        ← green test asserts the wrong/weaker thing, fix the test
 Gaps:         AC-2, AC-4  ← implement these
 Partial:      BR-2        ← add a test that asserts the oracle
-Unclear:      AC-7        ← can't judge by reading; confirm via /tdd
+Unclear:      AC-7        ← can't judge by reading; confirm via /implement tdd
 Orphans:      2           ← reconcile with contract or remove
 
 Jev:          ran on N clauses (or "not run: <reason>")
@@ -221,7 +221,7 @@ Needs James:  AC-2 (disagree), AC-4 (violation)  ← escalated by the route rule
 
 Note: static conformance audit against the Acceptance Criteria — it judges test
 assertions and code paths against the spec's expected outcome, not by running the
-full suite. For dynamic proof of an unclear clause, drive it via /tdd.
+full suite. For dynamic proof of an unclear clause, drive it via /implement tdd.
 Matrix: .sdd/{feature}/CONTRACT.md
 ```
 

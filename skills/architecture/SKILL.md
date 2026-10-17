@@ -1,7 +1,7 @@
 ---
 name: architecture
 description: >
-  Phase between PRD and TDD. Reads a feature's PRD.md and designs the technical
+  Phase between PRD and implement. Reads a feature's PRD.md and designs the technical
   approach — the change scope and the new classes/modules with their
   responsibilities — from the perspective of the next engineer who has to extend
   it, so future requirements land with minimal load. Outputs ARCH.md.
@@ -42,7 +42,7 @@ Work out, in this order:
 2. **New components.** For each new class/module, state its single responsibility (its *purpose*), its collaborators, and the PRD scenario(s) it exists to satisfy. Every new class must earn its place; if two proposed classes share one reason to change, merge them.
 3. **Depth check.** For every new or modified boundary, run the diagnostic questions in [../improve-codebase/references/deep-module.md](../improve-codebase/references/deep-module.md). Reject shallow interfaces (caller sequences steps, names with "And/Then", growing parameter lists).
 4. **The axis of change.** Ask: *what is the most likely next requirement, and where would it hit?* Put a seam there — a strategy point, a stable interface, a config surface — so that requirement becomes an addition, not a rewrite. This is the heart of "minimal load for the next engineer" and gets its own section in the output.
-5. **Traceability.** Map each PRD acceptance-criteria scenario to the component(s) that fulfill it, so `/contract` and `/tdd` can verify coverage.
+5. **Traceability.** Map each PRD acceptance-criteria scenario to the component(s) that fulfill it, so `/implement` and `/contract` can verify coverage.
 
 ---
 
@@ -61,7 +61,7 @@ Only after receiving **"Confirm"** or **"Go"**:
 1. Write `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md` using [references/arch-template.md](references/arch-template.md). Use the same feature folder as the PRD.
 2. Fill every section; use domain vocabulary from UL-MAP.md for names. Mark anything undecided `TBD` rather than leaving it blank.
    - When a Jev key is set, a hook has Jev check on every save that each PRD scenario is mapped in the **Traceability** section. If it flags scenarios, map them and save again; if you judge Jev wrong on an item, keep the text and tell the user which item and why — the user decides.
-3. Report: "Architecture written to `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md`. Run `/tdd` to implement against it."
+3. Report: "Architecture written to `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md`. Run `/implement` to build against it (code-first by default)."
 
 ---
 

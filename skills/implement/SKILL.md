@@ -8,7 +8,7 @@ description: >
   acceptance-criteria oracle before writing code, and both end green, covered,
   and committed.
   Triggered by: "implement", "/implement", "implement this feature",
-  "code-first", "test-after".
+  "code-first", "test-after", "tdd", "/tdd", "implement with tdd".
 ---
 
 ## Why two modes
@@ -53,7 +53,7 @@ criteria) and **`ARCH.md`** (how it is structured).
 
 ## Mode selection
 
-Honor an explicit argument: `/implement tdd` → Mode A. `/implement code-first`
+Honor an explicit argument: `/implement tdd` (or `/tdd`) → Mode A. `/implement code-first`
 (aliases: `bob`, `ousterhout`, `test-after`) → Mode B.
 
 No argument → **ask the user**, with a recommendation based on the feature at hand:
@@ -74,9 +74,10 @@ choice is per feature, not per project; ask again next feature.
 
 ## Mode A — TDD
 
-Invoke the **`tdd`** skill and follow it. Do not restate or fork its cycle here — it
-owns red-green-refactor, its test plan, and its per-cycle commits (through the same
-[`commit`](../commit/SKILL.md) convention). This skill's job ends at the handoff.
+Full playbook: [tdd.md](references/tdd.md). In short: turn the PRD Gherkin into a test
+plan the user confirms, then for each case run **RED** (one failing test) → **GREEN**
+(minimum code) → **REFACTOR** (all module tests stay green) → **COMMIT** (one commit per
+cycle, per the [`commit`](../commit/SKILL.md) skill).
 
 ---
 
@@ -95,7 +96,7 @@ or vertical slice:
 
 **5 · GATE 📊** — run coverage scoped to the changed code. **100% of new/changed lines and branches.** Anything uncovered → add the missing case (append it to the oracle table) or delete the code as speculative. Report the real number.
 
-**6 · REFACTOR 🔵** — apply the moves in [refactor.md](../tdd/references/refactor.md). Run all module tests after each move; stop if any go red.
+**6 · REFACTOR 🔵** — apply the moves in [refactor.md](references/refactor.md). Run all module tests after each move; stop if any go red.
 
 **7 · COMMIT ✅** — per the [`commit`](../commit/SKILL.md) skill: one commit per slice, implementation and its tests together; app integration (composition root / DI / endpoint / config) is its own commit. Every commit green, self-contained, and free of any leftover mutation from Phase 4.
 
@@ -108,7 +109,7 @@ Mode is a default, not a cage.
 ## Test design
 
 Both modes write tests the same way — behavior through the public API only, per
-[test-design.md](../tdd/references/test-design.md). Code-first does not license
+[test-design.md](references/test-design.md). Code-first does not license
 testing internals just because the internals are already there.
 
 ---
@@ -117,5 +118,5 @@ testing internals just because the internals are already there.
 
 Run the full suite. Report the mode used, then:
 
-- **TDD** — as the `tdd` skill reports: "N done, M blocked. All tests passing."
+- **TDD** — "TDD complete. N done, M blocked. All tests passing."
 - **Code-first** — "Code-first complete. N cases covered, M mutations falsified, coverage X% of changed lines (tool: …). All tests passing." Uncovered lines, surviving mutants, and cases bailed out to TDD are listed explicitly. Never round X up, and never state it at all if no coverage tool ran.
