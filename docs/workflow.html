@@ -171,11 +171,11 @@
   <header>
     <div class="eyebrow">sdd-skills · Claude Code Plugin</div>
     <h1>從領域語言到正式程式碼的開發工作流</h1>
-    <p class="lede">8 個 skill 各自負責一個階段,職責分明、交接乾淨。所有 skill 共用 <code>.sdd/</code> 資料夾作為工作區,形成領域知識、需求與決策的活紀錄。</p>
+    <p class="lede">9 個 skill 各自負責一個階段,職責分明、交接乾淨。所有 skill 共用 <code>.sdd/</code> 資料夾作為工作區,形成領域知識、需求與決策的活紀錄。可選搭配 <a href="#jev">Jev</a>(另一個決策模型)在每個階段做獨立檢查。</p>
   </header>
 
   <h2>主線流程</h2>
-  <p class="section-sub">地基先行 → 功能開發主線,由左至右串接。</p>
+  <p class="section-sub">地基先行(每個專案一次,之後持續更新)→ 每個功能都走同一條主線,由左至右串接,最後以 <code>contract</code> 當最終關卡。</p>
   <div class="flow">
     <div class="flow-node foundation">
       <span class="cmd">ul-mapping</span>
@@ -188,13 +188,15 @@
     <div class="arrow">→</div>
     <div class="flow-node main"><span class="cmd">architecture</span><span class="tag">技術設計</span></div>
     <div class="arrow">→</div>
-    <div class="flow-node main"><span class="cmd">implement</span><span class="tag">實作 · tdd │ code-first</span></div>
+    <div class="flow-node main"><span class="cmd">implement</span><span class="tag">實作 · code-first(預設)│ tdd</span></div>
+    <div class="arrow">→</div>
+    <div class="flow-node main"><span class="cmd">improve-codebase</span><span class="tag">深模組重構</span></div>
+    <div class="arrow">→</div>
+    <div class="flow-node main"><span class="cmd">contract</span><span class="tag">最終關卡 · 契約驗證</span></div>
   </div>
   <div class="aux-row">
     <span class="aux-chip">＋ commit · 提交規範</span>
-    <span class="aux-chip">＋ contract · 契約驗證</span>
     <span class="aux-chip">＋ visionize · 計畫可視化</span>
-    <span class="aux-chip">＋ improve-codebase · 深模組重構</span>
     <span style="font-size:12px;color:var(--fg-soft);align-self:center;">← 隨時可用,不綁功能</span>
   </div>
   <div class="legend">
@@ -249,8 +251,8 @@
 
     <div class="card main">
       <h3><span class="num">5</span> implement</h3>
-      <p class="cmds">/implement · /implement tdd · /implement code-first</p>
-      <p class="desc">實作入口,讓開發者<strong>選紀律</strong>:<strong>TDD 模式</strong>交棒給 <code>tdd</code> skill 逐案 red-green-refactor;<strong>code-first 模式</strong>(Uncle Bob 鬆綁 / Ousterhout 主張)先把整個 slice 寫完再補測試。理由:TDD 小步是為了「人類短期記憶」而設的紀律,對記得住整個功能的模型未必適用——但前提是最後要 100% 覆蓋。code-first 必須把 TDD 白送的三個保證買回來:<strong>先釘 oracle</strong>(動工前從 PRD 寫死預期結果並凍結)、<strong>falsify</strong>(刻意打壞行為確認測試會紅,或跑 mutation testing)、<strong>覆蓋率關卡</strong>(新增/變更程式碼 100% 行與分支,否則刪掉)。說不出預期結果的個案隨時退回 red-green。</p>
+      <p class="cmds">/implement code-first · /implement tdd · /implement</p>
+      <p class="desc">實作入口,預設 <strong>code-first</strong>,也可依功能<strong>改用 TDD</strong>:<strong>TDD 模式</strong>逐案 red-green-refactor(先從 PRD 情境列 test plan,每個 cycle 都 commit,進度存 SQL 可續作);<strong>code-first 模式</strong>(Uncle Bob 鬆綁 / Ousterhout 主張)先把整個 slice 寫完再補測試。理由:TDD 小步是為了「人類短期記憶」而設的紀律,對記得住整個功能的模型未必適用——但前提是最後要 100% 覆蓋。code-first 必須把 TDD 白送的三個保證買回來:<strong>先釘 oracle</strong>(動工前從 PRD 寫死預期結果並凍結)、<strong>falsify</strong>(刻意打壞行為確認測試會紅,或跑 mutation testing)、<strong>覆蓋率關卡</strong>(新增/變更程式碼 100% 行與分支,否則刪掉)。說不出預期結果的個案隨時退回 red-green。</p>
       <div class="io">
         <div><span class="k">Input</span> <code>PRD.md</code> + <code>ARCH.md</code>,並選擇模式(skill 會給建議)</div>
         <div><span class="k">Output</span> 實作程式碼 + 測試(綠燈套件)+ commits;code-first 另附覆蓋率與 falsify 報告</div>
@@ -258,32 +260,32 @@
     </div>
 
     <div class="card main">
-      <h3><span class="num">5a</span> tdd</h3>
-      <p class="cmds">/tdd</p>
-      <p class="desc">red-green-refactor 引擎:可直接呼叫,也是 <code>implement</code> 的 TDD 模式。依 <code>PRD.md</code> + <code>ARCH.md</code> 實作,每個 cycle 都 commit,進度存 SQL 可續作。</p>
+      <h3><span class="num">6</span> improve-codebase</h3>
+      <p class="cmds">/improve-codebase</p>
+      <p class="desc">找出散落邏輯,收斂成 <strong>deep module</strong>(穩定介面吸收複雜度,呼叫端保持簡單),並補介面測試。在功能中位於 <code>implement</code> 之後、<code>contract</code> 之前,讓最終稽核看到的是重構後的程式碼;也可不綁功能隨時跑。</p>
       <div class="io">
-        <div><span class="k">Input</span> 審核 skill 提出的 test plan 並確認</div>
-        <div><span class="k">Output</span> 實作程式碼 + 測試(綠燈套件)+ 逐 cycle commit</div>
+        <div><span class="k">Input</span> 剛完成的功能程式碼(或指定要改善的既有 codebase)</div>
+        <div><span class="k">Output</span> 重構後的模組 + 介面測試,仍全綠</div>
+      </div>
+    </div>
+
+    <div class="card main">
+      <h3><span class="num">7</span> contract</h3>
+      <p class="cmds">/contract</p>
+      <p class="desc"><strong>功能的最終關卡。</strong>以<strong>驗收準則(AC)為 oracle</strong> 驗證重構後的實作是否符合契約(PRD 優先,否則 BRIEF)。每條 clause 先從規格推導應有結果,再<strong>獨立</strong>判斷測試有無斷言它、程式碼有無產出它。標出 violations / mis-asserted / gaps / partial / orphans。有 Jev key 時,Jev 也對每條 clause 做同樣兩項判斷,由固定規則決定 Status 與 Route(accept / recheck / 升級給你)。屬<strong>靜態稽核</strong>,不跑完整套件,不改 source。</p>
+      <div class="io">
+        <div><span class="k">Input</span> 完成並重構後的實作 + <code>.sdd/{feature}/</code> 契約文件</div>
+        <div><span class="k">Output</span> <code>.sdd/{feature}/CONTRACT.md</code>(Traceability Matrix)</div>
       </div>
     </div>
 
     <div class="card aux">
       <h3><span class="num">＋</span> commit</h3>
       <p class="cmds">/commit</p>
-      <p class="desc">抽出來共用的<strong>提交規範</strong>,<code>tdd</code> 與 <code>implement</code> 都遵循它,所以不管用哪種紀律做出來的 log 長得一樣。四條規則:<strong>Conventional Commits</strong>(<code>type(scope): summary</code>,祈使句、scope 用 UL-Map 詞彙)、<strong>一個 commit 一個工作單位</strong>(一個 TDD cycle 的測試+實作綁在一起;app integration 自己一個 commit)、<strong>訊息不放 SDD 編號</strong>(test case id / AC 編號 / 文件檔名 / feature 資料夾日期一律不寫,因為讀 log 的人不會打開 <code>.sdd/</code>)、<strong>一律英文</strong>(不管對話、規格與既有歷史是什麼語言,讓 <code>git log --grep</code> 與 changelog 工具能用)。也可單獨 <code>/commit</code> 在髒的工作區上跑:讀 diff → 切工作單位(超過一個會先提議拆) → 驗綠燈 → 逐路徑 stage → commit。</p>
+      <p class="desc">抽出來共用的<strong>提交規範</strong>,<code>implement</code> 的兩種模式都遵循它,所以不管用哪種紀律做出來的 log 長得一樣。四條規則:<strong>Conventional Commits</strong>(<code>type(scope): summary</code>,祈使句、scope 用 UL-Map 詞彙)、<strong>一個 commit 一個工作單位</strong>(一個 TDD cycle 的測試+實作綁在一起;app integration 自己一個 commit)、<strong>訊息不放 SDD 編號</strong>(test case id / AC 編號 / 文件檔名 / feature 資料夾日期一律不寫,因為讀 log 的人不會打開 <code>.sdd/</code>)、<strong>一律英文</strong>(不管對話、規格與既有歷史是什麼語言,讓 <code>git log --grep</code> 與 changelog 工具能用)。也可單獨 <code>/commit</code> 在髒的工作區上跑:讀 diff → 切工作單位(超過一個會先提議拆) → 驗綠燈 → 逐路徑 stage → commit。</p>
       <div class="io">
-        <div><span class="k">Input</span> 工作區的變更(或由 <code>tdd</code> / <code>implement</code> 內部呼叫)</div>
+        <div><span class="k">Input</span> 工作區的變更(或由 <code>implement</code> 內部呼叫)</div>
         <div><span class="k">Output</span> 一到多個綠燈、自包含的 commit;未經要求不 push、不開 PR</div>
-      </div>
-    </div>
-
-    <div class="card aux">
-      <h3><span class="num">＋</span> contract</h3>
-      <p class="cmds">/contract</p>
-      <p class="desc">以<strong>驗收準則(AC)為 oracle</strong> 驗證實作是否符合契約(PRD 優先,否則 BRIEF)。每條 clause 先從規格推導應有結果,再<strong>獨立</strong>判斷測試有無斷言它、程式碼有無產出它。標出 violations / mis-asserted / gaps / partial / orphans。屬<strong>靜態稽核</strong>,不跑完整套件,不改 source。</p>
-      <div class="io">
-        <div><span class="k">Input</span> 已有實作 + <code>.sdd/{feature}/</code> 契約文件</div>
-        <div><span class="k">Output</span> <code>.sdd/{feature}/CONTRACT.md</code>(Traceability Matrix)</div>
       </div>
     </div>
 
@@ -294,16 +296,6 @@
       <div class="io">
         <div><span class="k">Input</span> <code>.sdd/{date}-{feature}/</code> 內的 BRIEF 和/或 PRD</div>
         <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/VISION.html</code></div>
-      </div>
-    </div>
-
-    <div class="card aux">
-      <h3><span class="num">＋</span> improve-codebase</h3>
-      <p class="cmds">/improve-codebase</p>
-      <p class="desc">找出散落邏輯,收斂成 <strong>deep module</strong>(穩定介面吸收複雜度,呼叫端保持簡單),並補介面測試。與功能無關,隨時可跑。</p>
-      <div class="io">
-        <div><span class="k">Input</span> 指定要改善的既有 codebase</div>
-        <div><span class="k">Output</span> 重構後的模組 + 介面測試</div>
       </div>
     </div>
 
@@ -352,32 +344,32 @@
           <td><code>ARCH.md</code></td>
         </tr>
         <tr>
-          <td><code>implement</code><br><small>/implement · /implement code-first</small></td>
+          <td><code>implement</code><br><small>/implement code-first · /implement tdd · /implement</small></td>
           <td>主線</td>
-          <td>實作入口,選 TDD 或 code-first(先寫完再補測試 + 釘 oracle + falsify + 100% 覆蓋)</td>
+          <td>實作入口,預設 code-first(先寫完再補測試 + 釘 oracle + falsify + 100% 覆蓋),需要時改用 TDD</td>
           <td><code>PRD.md</code> + <code>ARCH.md</code>,選擇模式</td>
           <td>實作 + 測試(綠燈)+ commits</td>
         </tr>
         <tr>
-          <td><code>tdd</code><br><small>/tdd</small></td>
+          <td><code>improve-codebase</code><br><small>/improve-codebase</small></td>
           <td>主線</td>
-          <td>依 PRD + ARCH 做 red-green-refactor,逐 cycle commit</td>
-          <td>審核並確認 test plan</td>
-          <td>實作 + 測試(綠燈)+ commits</td>
+          <td>將散落邏輯收斂成 deep module,補介面測試(也可不綁功能隨時跑)</td>
+          <td>剛完成的功能程式碼 / 指定的既有 codebase</td>
+          <td>重構模組 + 介面測試</td>
+        </tr>
+        <tr>
+          <td><code>contract</code><br><small>/contract</small></td>
+          <td>主線 · 最終關卡</td>
+          <td>以驗收準則(AC)為 oracle 做靜態符合度稽核,標出 violations / mis-asserted / gaps / orphans;可選 Jev 獨立判斷</td>
+          <td>重構後的實作 + 契約文件</td>
+          <td><code>CONTRACT.md</code></td>
         </tr>
         <tr>
           <td><code>commit</code><br><small>/commit</small></td>
           <td>輔助</td>
           <td>共用提交規範:Conventional Commits、一單位一 commit、不放 SDD 編號、一律英文</td>
-          <td>工作區變更(或由 tdd / implement 呼叫)</td>
+          <td>工作區變更(或由 implement 呼叫)</td>
           <td>綠燈、自包含的 commits</td>
-        </tr>
-        <tr>
-          <td><code>contract</code><br><small>/contract</small></td>
-          <td>輔助</td>
-          <td>以驗收準則(AC)為 oracle 做靜態符合度稽核,標出 violations / mis-asserted / gaps / orphans</td>
-          <td>實作 + 契約文件</td>
-          <td><code>CONTRACT.md</code></td>
         </tr>
         <tr>
           <td><code>visionize</code><br><small>/visionize</small></td>
@@ -386,15 +378,81 @@
           <td>BRIEF 和/或 PRD</td>
           <td><code>VISION.html</code></td>
         </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="jev">Jev · 選用的獨立檢查</h2>
+  <p class="section-sub"><a href="https://docs.typesafe.ai/api">Jev</a> 是 TypeSafe 的決策模型:不寫文字,只從固定選項中挑一個並回傳每個選項的機率。分工是 <strong>Claude 寫、Jev 判、程式碼依規則行動</strong>:Claude 產出所有文件與程式碼,Jev 獨立判斷,腳本裡的固定規則把 Jev 的答案轉成下一步。Jev 是另一個模型,所以檢查不再只靠 Claude 自己批改自己。</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
         <tr>
-          <td><code>improve-codebase</code><br><small>/improve-codebase</small></td>
-          <td>輔助</td>
-          <td>將散落邏輯收斂成 deep module,補介面測試</td>
-          <td>指定的既有 codebase</td>
-          <td>重構模組 + 介面測試</td>
+          <th>Stage</th>
+          <th>Jev 檢查什麼</th>
+          <th>怎麼跑</th>
+          <th>結果</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>clarify</code>(Step 1)</td>
+          <td>變更有多大 → 建議要跑哪些 stage</td>
+          <td>腳本 <code>jev_size.py</code></td>
+          <td>只是建議,由你決定</td>
+        </tr>
+        <tr>
+          <td><code>clarify</code>(存檔時)</td>
+          <td>每條規則的範例涵蓋 happy path、邊界與例外;只用業務語言</td>
+          <td>Hook,檢查 <code>BRIEF.md</code></td>
+          <td>被標出的項目回給 Claude 修正</td>
+        </tr>
+        <tr>
+          <td><code>prd</code>(存檔時)</td>
+          <td>每個 scenario 只用業務語言、<code>Then</code> 具體可觀察、使用 UL-MAP 的標準詞</td>
+          <td>Hook,檢查 <code>PRD.md</code></td>
+          <td>被標出的項目回給 Claude 修正</td>
+        </tr>
+        <tr>
+          <td><code>architecture</code>(存檔時)</td>
+          <td>每個 PRD scenario 都在 Traceability 表中對應到元件</td>
+          <td>Hook,檢查 <code>ARCH.md</code></td>
+          <td>被標出的 scenario 回給 Claude 補上</td>
+        </tr>
+        <tr>
+          <td><code>implement</code> code-first(Phase 1)</td>
+          <td>每個釘住的預期結果都符合其 scenario 的 <code>Then</code></td>
+          <td>腳本 <code>jev_oracle_check.py</code></td>
+          <td>標為 <code>review</code> 的列重新推導或交給你判斷</td>
+        </tr>
+        <tr>
+          <td><code>improve-codebase</code></td>
+          <td>—</td>
+          <td>—</td>
+          <td>不需要:緊接著就是 <code>contract</code></td>
+        </tr>
+        <tr>
+          <td><code>contract</code>(Phase 3)</td>
+          <td>每條 clause:測試有無斷言 oracle、程式碼有無產出 oracle</td>
+          <td>腳本 <code>jev_audit.py</code></td>
+          <td>Status + Route;意見不一致與 violation 升級給你</td>
         </tr>
       </tbody>
     </table>
+  </div>
+  <div class="cards" style="margin-top:16px">
+    <div class="card aux">
+      <h3>完全選用</h3>
+      <p class="desc">沒有 key 時每項檢查都略過,工作流和沒有 Jev 時完全一樣;執行中 Jev 連不上也只略過該項檢查,Jev 永遠不會卡住工作流。<code>JEV_DOC_CHECKS=off</code> 只關掉文件 hook。</p>
+    </div>
+    <div class="card aux">
+      <h3>設定 key</h3>
+      <p class="desc">腳本依序找:環境變數 <code>JEV_API_KEY</code>,再找 macOS Keychain(service <code>jev</code>,Mac 上建議用這個,key 不會以明文存在任何檔案)。不要把 key 放進 repo、<code>SKILL.md</code>、<code>.sdd/</code> 或會被 commit 的 <code>.claude/settings.json</code>。</p>
+    </div>
+    <div class="card aux">
+      <h3>成本</h3>
+      <p class="desc">Jev 每百萬 input token 約 $0.042、output 免費,整個功能大約 $0.003。主要成本在 Claude 這側,已刻意壓低:腳本收 <code>file:line</code> 參照而非複製程式碼、只印一行精簡 JSON、<code>/contract</code> 每輪只檢查一次 Jev 是否可用。</p>
+    </div>
   </div>
 
   <h2>使用建議</h2>
@@ -405,11 +463,11 @@
     </div>
     <div class="card main">
       <h3>開發新功能</h3>
-      <p class="desc"><code>/clarify</code> → <code>/prd</code> →(可選 <code>/visionize</code>)→ <code>/architecture</code> → <code>/implement</code>(選 <code>tdd</code> 或 <code>code-first</code>)</p>
+      <p class="desc">(已有 <code>UL-MAP.md</code>)<code>/clarify</code> → <code>/prd</code> →(可選 <code>/visionize</code>)→ <code>/architecture</code> → <code>/implement code-first</code> → <code>/improve-codebase</code> → <code>/contract</code><br>需要時改用 <code>/implement tdd</code>。有 Jev key 時,<code>/clarify</code> 會建議小變更可略過哪些 stage。</p>
     </div>
     <div class="card aux">
       <h3>持續維護(不綁功能)</h3>
-      <p class="desc"><code>/prd project</code>、<code>/improve-codebase</code>、<code>/ul-update</code>、<code>/contract</code>、<code>/commit</code> 隨時可跑。</p>
+      <p class="desc"><code>/prd project</code>、<code>/improve-codebase</code>、<code>/ul-update</code>、<code>/commit</code> 隨時可跑。</p>
     </div>
   </div>
 
