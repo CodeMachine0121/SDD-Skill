@@ -133,6 +133,21 @@ Verifies that an implementation conforms to the contract — the feature's **PRD
 
 > A **static conformance audit** — it judges test assertions and code paths against the spec, not by running the full suite. For dynamic proof of an `unclear` clause, drive it via `/implement`.
 
+**Optional: independent audit by Jev.** When a key is available, `scripts/jev_audit.py` asks [Jev](https://docs.typesafe.ai/api) (TypeSafe's decision model) to make the same two audits per clause, so the verdict no longer rests on Claude grading its own work. Claude records its own verdict first; the script then returns Jev's picks with probabilities, a Status and a Route (`accept` / `recheck` / `escalate`) from a fixed rule table. Without a key, `/contract` runs exactly as before and the Jev columns read `not run`.
+
+Set the key one of two ways. The script checks them in this order:
+
+```bash
+# 1. Environment variable (CI, Linux, other users)
+export JEV_API_KEY=...
+
+# 2. macOS Keychain (recommended on a Mac: the key never sits in a plain-text file
+#    and only the script process ever holds it). Prompts for the key.
+security add-generic-password -s jev -a "$USER" -w
+```
+
+Never put the key in this repo, a `SKILL.md`, `.sdd/`, or a project's committed `.claude/settings.json`. Optional overrides: `JEV_MODEL` (default `jev-latest`), `JEV_API_URL`. Python 3.9+, standard library only.
+
 ---
 
 ### `visionize` — Plan Visualization

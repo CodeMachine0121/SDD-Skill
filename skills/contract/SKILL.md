@@ -138,8 +138,31 @@ judgments**, each measured against the Phase 2 oracle (never test-vs-code):
 5. **Optional corroboration** — you MAY run *only* the test mapped to this clause.
    A red result on an `asserts-oracle` test confirms a `diverges`. Never run the
    full suite as the basis of a verdict.
+6. **Independent audit by Jev** — steps 3 and 4 are your **shadow verdict**; record
+   it **before** running this step and never revise it after seeing Jev's answer.
+   Then let Jev (TypeSafe's decision model, a different model) make the same two
+   audits. Copy the test excerpt and the code-path excerpt into temporary files
+   outside the repo, and run:
 
-Then derive the clause's **Status**:
+   ```
+   python3 <this skill's base directory>/scripts/jev_audit.py --clause AC-2 \
+     --oracle "<Phase 2 oracle>" --concrete-form "<step 0 bridge>" \
+     --test-excerpt <file> --code-excerpt <file> \
+     --shadow <test-audit>,<code-audit>
+   ```
+
+   Omit `--test-excerpt` when no test was located, and `--code-excerpt` when no code
+   path was located. The script prints JSON with `status`, `route`, `reason`,
+   `agree`, and each audit's `choice`, `confidence` and `probabilities`.
+   - Copy `status` and `route` into the matrix **as returned**. Do not override them;
+     the rule table lives in the script so no model reinterprets it.
+   - `route: accept` — done. `recheck` — re-read the path and, if useful, run the
+     mapped test (step 5); record what you found in Notes, but leave Status as the
+     script set it. `escalate` — list the clause under **Needs James** in the report.
+   - `route: skipped` (no key, Jev unreachable) — Jev columns read `not run`, and the
+     Status comes from your shadow verdict via the table below. State this in the report.
+
+Then derive the clause's **Status** (the script applies this same table to Jev's picks):
 
 | Status | Meaning |
 |---|---|
@@ -179,6 +202,9 @@ Partial:      BR-2        ← add a test that asserts the oracle
 Unclear:      AC-7        ← can't judge by reading; confirm via /tdd
 Orphans:      2           ← reconcile with contract or remove
 
+Jev:          ran on N clauses (or "not run: <reason>")
+Needs James:  AC-2 (disagree), AC-4 (violation)  ← escalated by the route rules
+
 Note: static conformance audit against the Acceptance Criteria — it judges test
 assertions and code paths against the spec's expected outcome, not by running the
 full suite. For dynamic proof of an unclear clause, drive it via /tdd.
@@ -189,10 +215,12 @@ Matrix: .sdd/{feature}/CONTRACT.md
 
 ## Rules
 
-- **Non-mutating.** Never edit source code or tests. You may run *only* the single test already mapped to a clause as corroboration; the verdict comes from the oracle comparison, not pass/fail. Never depend on running the full suite. The only file this skill writes is `.sdd/{feature}/CONTRACT.md`.
+- **Non-mutating.** Never edit source code or tests. You may run *only* the single test already mapped to a clause as corroboration; the verdict comes from the oracle comparison, not pass/fail. Never depend on running the full suite. The only project file this skill writes is `.sdd/{feature}/CONTRACT.md` (Jev excerpt files go in a temp directory outside the repo).
 - **Oracle first.** Derive each clause's expected outcome from the spec (Phase 2) **before** opening any test or production code. Never rationalize the oracle backward from the implementation.
 - **Keep the oracle at the spec's altitude.** The oracle is a business-observable outcome (state / message / value the domain cares about) — never an error code, return shape, or field name. Bridge it to the concrete artifact in Phase 3 via UL-MAP + ARCH, never earlier.
 - **Judge independently.** Audit the test against the oracle and the code against the oracle — never by comparing test to code (both can be wrong in the same way and pass each other).
+- **Shadow first, then Jev.** Record your own audit before running `jev_audit.py`, and never change it after. When Jev ran, its `status` and `route` stand as returned.
+- **Never handle the Jev key.** The script reads `JEV_API_KEY` or the macOS Keychain itself; never print, echo, or pass the key on the command line.
 - A clause is `✅ conforms` **only** when the test `asserts-oracle` **and** the code `produces-oracle`. A green test alone never earns `conforms`.
 - Every clause keeps its verbatim text, a stable ID, and its recorded oracle — the matrix must be re-runnable and diff-able.
 - Cite the most specific `file:line`; never claim implementation or a test without a concrete site.
