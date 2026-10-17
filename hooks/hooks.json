@@ -1,0 +1,17 @@
+{
+  "description": "Optional Jev review of .sdd BRIEF.md, PRD.md and ARCH.md after each save. Does nothing without a Jev key.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/jev_check_doc.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

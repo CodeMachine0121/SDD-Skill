@@ -25,6 +25,10 @@ When the user presents a request, **investigate before asking anything**. Do **n
 1. **Scan the codebase** for code relevant to the request: search for related modules, entities, functions, and existing patterns. Note how similar things are already done.
 2. **Read sibling feature docs.** List `.sdd/` and read related `BRIEF.md` / `PRD.md` files in other feature folders, plus `.sdd/PROJECT.md` and `.sdd/UL-MAP.md` if they exist. Reuse decisions, conventions, and vocabulary already established there instead of re-asking.
 3. **Write down** your understanding of the goal in plain language, and an explicit list of what you now know from investigation vs. what is still genuinely unknown.
+4. **Size the change with Jev (optional).** Run
+   `python3 <this skill's base directory>/scripts/jev_size.py --goal "<your goal statement>" --findings "<what investigation found: existing places it touches, what is new>"`.
+   - `{"available":false,...}` → say nothing about sizing and continue as usual.
+   - Otherwise present Jev's recommendation in one line, e.g. *"Jev sizes this as medium (0.88). Recommended stages: clarify → prd → architecture → implement (code-first) → contract."* The user decides; record the chosen stages under **Context / Background** in the brief.
 
 ---
 
@@ -79,6 +83,7 @@ Only after receiving **"Confirm"** or **"Go"**:
 2. Create the feature folder `.sdd/{yyyy-MM-dd}-{feature-slug}/` (create `.sdd/` first if absent).
 3. Write `.sdd/{yyyy-MM-dd}-{feature-slug}/BRIEF.md` using [references/brief-template.md](references/brief-template.md).
 4. Before finishing, re-read the brief and confirm it contains **zero technical terms** — every rule and example must read as a business statement. Strip or rephrase anything that leaked implementation detail.
+   - When a Jev key is set, a hook has Jev review `BRIEF.md` on every save (example coverage per rule, business language). If it flags items, fix them and save again; if you judge Jev wrong on an item, keep the text and tell the user which item and why — the user decides.
 5. Report: "Brief written to `.sdd/{yyyy-MM-dd}-{feature-slug}/BRIEF.md`. Run `/prd` to generate the PRD."
 
 ---

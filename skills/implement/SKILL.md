@@ -85,7 +85,7 @@ owns red-green-refactor, its test plan, and its per-cycle commits (through the s
 Full playbook: [code-first.md](references/code-first.md). The loop, per ARCH component
 or vertical slice:
 
-**1 · ORACLE 🎯** — before any implementation, parse the PRD Gherkin into atomic cases and write down each one's **expected outcome derived from the spec alone**. Confirm the list with the user. This is the anti-bias guard: later, tests are checked against *this*, never against what the code turned out to do.
+**1 · ORACLE 🎯** — before any implementation, parse the PRD Gherkin into atomic cases and write down each one's **expected outcome derived from the spec alone**. When a Jev key is set, have Jev check each pinned outcome against its scenario's `Then` (see code-first.md). Confirm the list with the user. This is the anti-bias guard: later, tests are checked against *this*, never against what the code turned out to do.
 
 **2 · BUILD 🔨** — implement the slice whole, to the design in `ARCH.md`. No tests yet. Keep it compiling. Any deviation from ARCH gets raised with the user, not quietly taken.
 

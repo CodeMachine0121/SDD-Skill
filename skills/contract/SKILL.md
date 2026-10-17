@@ -106,6 +106,12 @@ so it is auditable.
 
 ## Phase 3 — Trace and judge each clause against its oracle
 
+**Jev check (once, before the first clause).** Run
+`python3 <this skill's base directory>/scripts/jev_audit.py --check`. It prints
+`{"available":true,...}` or `{"available":false,"reason":"..."}`. When false, skip
+step 6 for every clause in this run and record the reason for the report — do not
+call the script per clause.
+
 Now — and only now — locate the code and test, then make **two independent
 judgments**, each measured against the Phase 2 oracle (never test-vs-code):
 
@@ -138,29 +144,37 @@ judgments**, each measured against the Phase 2 oracle (never test-vs-code):
 5. **Optional corroboration** — you MAY run *only* the test mapped to this clause.
    A red result on an `asserts-oracle` test confirms a `diverges`. Never run the
    full suite as the basis of a verdict.
-6. **Independent audit by Jev** — steps 3 and 4 are your **shadow verdict**; record
-   it **before** running this step and never revise it after seeing Jev's answer.
-   Then let Jev (TypeSafe's decision model, a different model) make the same two
-   audits. Copy the test excerpt and the code-path excerpt into temporary files
-   outside the repo, and run:
+6. **Independent audit by Jev** (only when the Jev check was available) — steps 3
+   and 4 are your **shadow verdict**; record it **before** running this step and never
+   revise it after seeing Jev's answer. Then let Jev (TypeSafe's decision model, a
+   different model) make the same two audits. Pass the lines you located as
+   `file:start-end` references — the script reads them itself, so never copy code
+   into the command or into temp files:
 
    ```
    python3 <this skill's base directory>/scripts/jev_audit.py --clause AC-2 \
      --oracle "<Phase 2 oracle>" --concrete-form "<step 0 bridge>" \
-     --test-excerpt <file> --code-excerpt <file> \
+     --test-ref internal/application/tests/backtest_application_test.go:118-160 \
+     --code-ref internal/domain/service/backtest_service.go:110-135 \
      --shadow <test-audit>,<code-audit>
    ```
 
-   Omit `--test-excerpt` when no test was located, and `--code-excerpt` when no code
-   path was located. The script prints JSON with `status`, `route`, `reason`,
-   `agree`, and each audit's `choice`, `confidence` and `probabilities`.
-   - Copy `status` and `route` into the matrix **as returned**. Do not override them;
-     the rule table lives in the script so no model reinterprets it.
+   Paths are relative to the project root. `--test-ref` and `--code-ref` are
+   repeatable when the test or code path spans several places; keep each range to the
+   lines that matter (the script caps a range at 400 lines). Omit `--test-ref` when no
+   test was located, and `--code-ref` when no code path was located. The script prints
+   one compact JSON line: `status`, `route`, `reason`, `agree`, `jev_test`, `jev_code`
+   (each `"<choice> <confidence>"`). Add `--verbose` only when you need Jev's full
+   probability distributions.
+   - Copy `status`, `route`, `jev_test` and `jev_code` into the matrix **as returned**.
+     Do not override them; the rule table lives in the script so no model reinterprets it.
    - `route: accept` — done. `recheck` — re-read the path and, if useful, run the
      mapped test (step 5); record what you found in Notes, but leave Status as the
      script set it. `escalate` — list the clause under **Needs James** in the report.
-   - `route: skipped` (no key, Jev unreachable) — Jev columns read `not run`, and the
-     Status comes from your shadow verdict via the table below. State this in the report.
+   - `route: skipped` (Jev failed mid-run) — Jev columns read `not run` for this
+     clause, and the Status comes from your shadow verdict via the table below.
+   - Exit code 2 means a bad argument or an unreadable reference: fix the reference
+     and rerun. It is never a verdict.
 
 Then derive the clause's **Status** (the script applies this same table to Jev's picks):
 
@@ -215,7 +229,7 @@ Matrix: .sdd/{feature}/CONTRACT.md
 
 ## Rules
 
-- **Non-mutating.** Never edit source code or tests. You may run *only* the single test already mapped to a clause as corroboration; the verdict comes from the oracle comparison, not pass/fail. Never depend on running the full suite. The only project file this skill writes is `.sdd/{feature}/CONTRACT.md` (Jev excerpt files go in a temp directory outside the repo).
+- **Non-mutating.** Never edit source code or tests. You may run *only* the single test already mapped to a clause as corroboration; the verdict comes from the oracle comparison, not pass/fail. Never depend on running the full suite. The only file this skill writes is `.sdd/{feature}/CONTRACT.md`.
 - **Oracle first.** Derive each clause's expected outcome from the spec (Phase 2) **before** opening any test or production code. Never rationalize the oracle backward from the implementation.
 - **Keep the oracle at the spec's altitude.** The oracle is a business-observable outcome (state / message / value the domain cares about) — never an error code, return shape, or field name. Bridge it to the concrete artifact in Phase 3 via UL-MAP + ARCH, never earlier.
 - **Judge independently.** Audit the test against the oracle and the code against the oracle — never by comparing test to code (both can be wrong in the same way and pass each other).

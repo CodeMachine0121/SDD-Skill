@@ -22,11 +22,13 @@ Forge turns those fundamentals into a concrete, skill-by-skill workflow for the 
 Forge provides a structured, repeatable development workflow powered by Claude Code skills. Each skill owns one phase of the process, keeping responsibilities sharp and handoffs clean.
 
 ```
-ubiquitous-language-mapping  →  clarify  →  prd  →  architecture  →  implement  →  improve-codebase
-                                                                     └ tdd │ code-first
- ↑                    ↑                      ↑
- └─── foundation ─────┴── anytime, standalone ┘
+ubiquitous-language-mapping                       ← foundation, run once per project (then keep it updated)
+
+clarify → prd → architecture → implement → improve-codebase → contract
+                                └ code-first (default) │ tdd      └ final gate
 ```
+
+Every feature runs the same line, ending at `/contract`, which audits the finished, refactored code against the PRD. Optionally, **[Jev](#jev--optional-independent-checks)** — a separate decision model — checks each stage's output, so no stage rests only on Claude grading its own work.
 
 **The `.sdd/` folder** (Software Design Documents) is the shared workspace — skills read from and write to it, giving you a living record of domain knowledge, requirements, and decisions.
 
@@ -130,23 +132,10 @@ Verifies that an implementation conforms to the contract — the feature's **PRD
 - Flags **violations** (code produces the wrong outcome), **mis-asserted** clauses (green test asserts the wrong/weaker thing), **gaps**, **partial**, and **orphans** (code answering to no clause — including out-of-scope violations)
 - Uses `ARCH.md`'s scenario→component map (when present) to locate code faster
 - Never edits source code; outputs `.sdd/{feature}/CONTRACT.md`
+- **The final gate of a feature:** it runs after `improve-codebase`, so it audits the refactored code, not an intermediate version
+- **Optional Jev audit:** with a Jev key, Jev makes the same two audits per clause after Claude records its own, and a fixed rule table sets each clause's Status and Route (`accept` / `recheck` / `escalate` to you) — see [Jev](#jev--optional-independent-checks)
 
 > A **static conformance audit** — it judges test assertions and code paths against the spec, not by running the full suite. For dynamic proof of an `unclear` clause, drive it via `/implement`.
-
-**Optional: independent audit by Jev.** When a key is available, `scripts/jev_audit.py` asks [Jev](https://docs.typesafe.ai/api) (TypeSafe's decision model) to make the same two audits per clause, so the verdict no longer rests on Claude grading its own work. Claude records its own verdict first; the script then returns Jev's picks with probabilities, a Status and a Route (`accept` / `recheck` / `escalate`) from a fixed rule table. Without a key, `/contract` runs exactly as before and the Jev columns read `not run`.
-
-Set the key one of two ways. The script checks them in this order:
-
-```bash
-# 1. Environment variable (CI, Linux, other users)
-export JEV_API_KEY=...
-
-# 2. macOS Keychain (recommended on a Mac: the key never sits in a plain-text file
-#    and only the script process ever holds it). Prompts for the key.
-security add-generic-password -s jev -a "$USER" -w
-```
-
-Never put the key in this repo, a `SKILL.md`, `.sdd/`, or a project's committed `.claude/settings.json`. Optional overrides: `JEV_MODEL` (default `jev-latest`), `JEV_API_URL`. Python 3.9+, standard library only.
 
 ---
 
@@ -170,7 +159,7 @@ Improves design quality by finding scattered logic and consolidating it into dee
 3. Wrap into deep modules with clean, verb-phrase interfaces
 4. Add interface tests validating inputs and outputs
 
-> **Standalone use:** run anytime to keep code quality high, independent of any active feature.
+> **In a feature,** it runs after `implement` and before `/contract`, so the final audit covers the refactored code. **Standalone use:** run anytime to keep code quality high, independent of any active feature.
 
 ---
 
@@ -185,15 +174,19 @@ Improves design quality by finding scattered logic and consolidating it into dee
 
 ### Building a new feature
 
+Assumes `UL-MAP.md` already exists (run `/ubiquitous-language-mapping` first otherwise).
+
 ```
-3. /clarify           ← reach consensus on what to build → BRIEF.md
-4. /prd               ← conduct requirements interview   → PRD.md
-5. /visionize         ← visualize the plan as HTML       → VISION.html  (optional)
-6. /architecture      ← design the technical approach    → ARCH.md
-7. /implement         ← pick TDD or code-first, build it → green suite
+3. /clarify               ← reach consensus on what to build      → BRIEF.md
+4. /prd                   ← conduct requirements interview        → PRD.md
+   /visionize             ← visualize the plan as HTML            → VISION.html  (optional)
+5. /architecture          ← design the technical approach         → ARCH.md
+6. /implement code-first  ← build the slice, then cover it        → green suite, 100% of changed code
+7. /improve-codebase      ← consolidate into deep modules         → refactored code, still green
+8. /contract              ← final gate: audit code against PRD    → CONTRACT.md
 ```
 
-> Step 7 asks which discipline to use, and recommends one for that feature. `/implement tdd` and `/implement code-first` skip the question; `/tdd` still works as a direct entry point.
+> Code-first is the default for step 6. `/implement tdd` switches to red-green-refactor for a feature that needs it (algorithmic, money, legacy), and `/implement` with no argument asks and recommends one. With a Jev key, `/clarify` also recommends which of these stages a change actually needs — a small change can skip `architecture` and `improve-codebase`.
 
 ### Ongoing maintenance (anytime, not feature-bound)
 
@@ -203,6 +196,43 @@ Improves design quality by finding scattered logic and consolidating it into dee
 /commit               ← group, verify and commit whatever is in the tree
 /ubiquitous-language-mapping update  ← extend the domain glossary as language shifts
 ```
+
+---
+
+## Jev — optional independent checks
+
+[Jev](https://docs.typesafe.ai/api) is TypeSafe's decision model: it doesn't write text, it picks from a fixed set of answers and returns a probability for each. In this workflow **Claude writes, Jev decides, and plain code acts**: Claude produces every document and line of code, Jev independently judges it, and fixed rules in the scripts turn Jev's answer into what happens next. Jev is a different model, so a check no longer rests on Claude grading its own work.
+
+| Stage | What Jev checks | How it runs | What happens |
+|---|---|---|---|
+| `clarify` (Step 1) | How large the change is → which stages to run | Script `skills/clarify/scripts/jev_size.py` | A recommendation; you decide |
+| `clarify` (on save) | Each rule's examples cover happy path, a boundary and an exception; business language only | Hook on `BRIEF.md` | Flagged items go back to Claude to fix |
+| `prd` (on save) | Each scenario uses business language, states a concrete `Then`, and uses UL-MAP's canonical terms | Hook on `PRD.md` | Flagged items go back to Claude to fix |
+| `architecture` (on save) | Every PRD scenario is mapped in the Traceability table | Hook on `ARCH.md` | Flagged scenarios go back to Claude to fix |
+| `implement` code-first (Phase 1) | Each pinned expected outcome matches its scenario's `Then` | Script `skills/implement/scripts/jev_oracle_check.py` | Rows marked `review` are re-derived or raised with you |
+| `improve-codebase` | — | — | Not needed: `/contract` comes right after |
+| `contract` (Phase 3) | Per clause: does the test assert the oracle, does the code produce it | Script `skills/contract/scripts/jev_audit.py` | Status + Route; disagreements and violations escalate to you |
+
+**Hooks vs scripts.** The document checks are a `PostToolUse` hook (`hooks/hooks.json` → `scripts/jev_check_doc.py`) so they can't be skipped, and they cost Claude no tokens unless they flag something. Flagged items go back to Claude after the file is saved; if Claude judges Jev wrong on an item, it keeps the text and tells you why, and you decide. Checks that need Claude's judgment as input (sizing, oracles, audits) are script steps in the skill. All Jev calls go through one client, `scripts/jev_client.py`.
+
+**Optional everywhere.** With no key, every check is skipped and the workflow runs exactly as without Jev. If Jev is unreachable mid-run, that check is skipped too; Jev never blocks the workflow. `JEV_DOC_CHECKS=off` turns off just the document hooks.
+
+**Setting the key.** The scripts check these in order:
+
+```bash
+# 1. Environment variable (CI, Linux, other users)
+export JEV_API_KEY=...
+
+# 2. macOS Keychain (recommended on a Mac: the key never sits in a plain-text file,
+#    and only the script process ever holds it). Prompts for the key.
+security add-generic-password -s jev -a "$USER" -w
+```
+
+Never put the key in this repo, a `SKILL.md`, `.sdd/`, or a project's committed `.claude/settings.json`.
+
+**Cost.** Jev is priced at about $0.042 per million input tokens with free output — roughly $0.003 for a whole feature. The larger cost is Claude's side, kept small by design: scripts take `file:line` references instead of copied code, print one compact JSON line, and `/contract` checks Jev's availability once per run.
+
+**Tuning.** `JEV_MODEL` (default `jev-latest`), `JEV_API_URL`, `JEV_DOC_BLOCK_THRESHOLD` (default `0.75`), and each script's `--*-threshold` flags. Calibrate the thresholds on a feature you have already shipped before relying on them. Python 3.9+, standard library only.
 
 ---
 
@@ -216,7 +246,8 @@ Improves design quality by finding scattered logic and consolidating it into dee
     ├── BRIEF.md                       # Requirements brief, business language + examples (clarify)
     ├── PRD.md                         # Product requirements, business spec + Gherkin AC (prd)
     ├── ARCH.md                        # Technical design (architecture)
-    └── VISION.html                    # Visual plan (visionize)
+    ├── VISION.html                    # Visual plan (visionize)
+    └── CONTRACT.md                    # Traceability matrix, the final gate (contract)
 ```
 
 ---

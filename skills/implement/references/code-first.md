@@ -24,7 +24,18 @@ implementation does not yet exist.
 4. Track in SQL: `test_cases(id TEXT PK, prd_file TEXT, user_story TEXT, description TEXT,
    expected_outcome TEXT, status TEXT DEFAULT 'pending')`. The `id` is internal tracking
    only and **never** appears in a commit message.
-5. Present the list to the user for confirmation (add / remove / reword) before building.
+5. **Jev oracle check (optional).** Write the pinned cases to a temporary JSON file outside
+   the repo — `[{"case": "C1", "scenario": "<scenario title exactly as in PRD.md>",
+   "expected": "<pinned expected outcome>"}, ...]` — and run
+   `python3 <implement skill's base directory>/scripts/jev_oracle_check.py --prd <feature folder>/PRD.md --cases <file>`.
+   The script reads each scenario from the PRD itself and asks Jev whether the pinned
+   outcome matches its `Then` (`matches` / `weaker` / `different` / `invented`).
+   - `{"available":false,...}` → skip this step and continue.
+   - `route: ok` → keep the row. `route: review` → re-derive that row from the PRD, or
+     raise it with the user when you believe Jev is wrong. Never weaken a row to make it pass.
+   - Exit 2 means a case's scenario title is not in the PRD: fix the title and rerun.
+6. Present the list to the user for confirmation (add / remove / reword) before building,
+   noting any rows Jev sent to review and what you did about them.
 
 Check for existing rows matching this PRD first → if found, ask to resume or reset.
 

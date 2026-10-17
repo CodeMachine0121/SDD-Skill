@@ -60,6 +60,7 @@ Only after receiving **"Confirm"** or **"Go"**:
 
 1. Write `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md` using [references/arch-template.md](references/arch-template.md). Use the same feature folder as the PRD.
 2. Fill every section; use domain vocabulary from UL-MAP.md for names. Mark anything undecided `TBD` rather than leaving it blank.
+   - When a Jev key is set, a hook has Jev check on every save that each PRD scenario is mapped in the **Traceability** section. If it flags scenarios, map them and save again; if you judge Jev wrong on an item, keep the text and tell the user which item and why — the user decides.
 3. Report: "Architecture written to `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md`. Run `/tdd` to implement against it."
 
 ---

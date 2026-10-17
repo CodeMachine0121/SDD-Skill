@@ -7,33 +7,31 @@ typed choices; this script turns Jev's picks into a Status and a Route with a
 fixed rule table, so neither model can reinterpret the rules.
 
 Each audit is a separate request: the test audit sees only the oracle and the
-test excerpt, the code audit sees only the oracle and the code excerpt.
+test lines, the code audit sees only the oracle and the code lines. Claude passes
+file:line references; the script reads the lines itself, so Claude never has to
+re-type code it already read.
 
-Output is one JSON object on stdout. The script always exits 0 so /contract can
-continue; when Jev cannot be reached, route is "skipped" and reason says why.
+Modes:
+  --check   Run once at the start of Phase 3. Prints {"available": ...}. When
+            false, skip the Jev step for the rest of the run.
+  (audit)   Prints one compact JSON line per clause; --verbose adds Jev's full
+            probability distributions.
 
-API: POST https://api.typesafe.ai/v1/systemone (https://docs.typesafe.ai/api)
-Key: JEV_API_KEY, else macOS Keychain service "jev".
-Standard library only; runs on Python 3.9+.
+Exit codes: 0 always for Jev problems (route "skipped" with a reason, so
+/contract continues); 2 for caller mistakes (bad arguments, unreadable refs).
 """
 
 import argparse
-import json
-import os
-import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
+from pathlib import Path
 
-DEFAULT_API_URL = "https://api.typesafe.ai/v1/systemone"
-DEFAULT_MODEL = "jev-latest"
-KEYCHAIN_SERVICE = "jev"
-RETRYABLE_STATUSES = (429, 529)
-MAX_ATTEMPTS = 4
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+
+from jev_client import (JevClient, JevUnavailable, BadReference, read_references,  # noqa: E402
+                        print_compact, format_answer)
 
 TEST_AUDIT_INSTRUCTIONS = (
-    "Does the test in `test_excerpt` assert the expected outcome in `oracle`? "
+    "Does the test in `test_lines` assert the expected outcome in `oracle`? "
     "`concrete_form` is how that outcome appears in code, when known. "
     "Judge the test against the oracle only."
 )
@@ -42,11 +40,11 @@ TEST_AUDIT_CRITERIA = {
     "mis-asserted": "The test asserts a different outcome than the oracle.",
     "shallow": "The test exists but would still pass if the oracle outcome were wrong, "
                "for example it only checks that no error occurred or asserts a weaker condition.",
-    "no-test": "The excerpt does not test this clause at all.",
+    "no-test": "The lines do not test this clause at all.",
 }
 
 CODE_AUDIT_INSTRUCTIONS = (
-    "Does the production code in `code_excerpt` produce the expected outcome in `oracle` "
+    "Does the production code in `code_lines` produce the expected outcome in `oracle` "
     "for the situation the clause describes? `concrete_form` is how that outcome appears "
     "in code, when known. Judge the code against the oracle only."
 )
@@ -55,69 +53,11 @@ CODE_AUDIT_CRITERIA = {
     "diverges": "The code path yields a different outcome than the oracle.",
     "unclear": "The outcome cannot be determined by reading this code "
                "(branchy logic, external state, missing context).",
-    "not-implemented": "No code path in the excerpt satisfies the clause.",
+    "not-implemented": "No code path in the lines satisfies the clause.",
 }
 
 TEST_CHOICES = tuple(TEST_AUDIT_CRITERIA)
 CODE_CHOICES = tuple(CODE_AUDIT_CRITERIA)
-
-
-class JevUnavailable(Exception):
-    """Jev could not answer; the clause falls back to Claude's own audit."""
-
-
-def resolve_api_key():
-    key = os.environ.get("JEV_API_KEY", "").strip()
-    if key:
-        return key
-    if sys.platform != "darwin":
-        return ""
-    try:
-        result = subprocess.run(
-            ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
-            capture_output=True, text=True, timeout=10,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return result.stdout.strip() if result.returncode == 0 else ""
-
-
-def ask_choice(api_url, api_key, model, state, instructions, criteria):
-    """Send one choice question to Jev and return its answer object."""
-    body = json.dumps({
-        "state": state,
-        "model": model,
-        "questions": {"audit": {"type": "choice", "instructions": instructions, "criteria": criteria}},
-    }).encode("utf-8")
-    request = urllib.request.Request(
-        api_url, data=body, method="POST",
-        headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
-    )
-    for attempt in range(MAX_ATTEMPTS):
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            break
-        except urllib.error.HTTPError as error:
-            if error.code in RETRYABLE_STATUSES and attempt < MAX_ATTEMPTS - 1:
-                time.sleep(2 ** attempt)
-                continue
-            detail = error.read().decode("utf-8", "replace")[:300]
-            raise JevUnavailable("Jev returned HTTP {}: {}".format(error.code, detail))
-        except (urllib.error.URLError, TimeoutError) as error:
-            raise JevUnavailable("Could not reach Jev: {}".format(error))
-        except ValueError:
-            raise JevUnavailable("Jev returned a response that is not JSON")
-    answer = payload.get("answers", {}).get("audit")
-    if not answer or answer.get("choice") not in criteria:
-        raise JevUnavailable("Jev response has no usable answer for the audit question")
-    return {
-        "choice": answer["choice"],
-        "confidence": float(answer.get("confidence", 0.0)),
-        "probabilities": {option: round(float(answer.get("probabilities", {}).get(option, 0.0)), 4)
-                          for option in criteria},
-        "model": payload.get("model", model),
-    }
 
 
 def fixed_answer(choice, criteria):
@@ -126,7 +66,6 @@ def fixed_answer(choice, criteria):
         "choice": choice,
         "confidence": 1.0,
         "probabilities": {option: 1.0 if option == choice else 0.0 for option in criteria},
-        "model": "none (no excerpt located)",
     }
 
 
@@ -146,21 +85,14 @@ def derive_status(test_choice, code_choice):
 
 def derive_route(status, confidence, agree, accept_threshold, recheck_threshold):
     if status == "violation":
-        return "escalate", "violation: a wrong behavior always gets a human look"
+        return "escalate", "violation"
     if not agree:
-        return "escalate", "Claude and Jev disagree"
+        return "escalate", "disagree"
     if confidence < recheck_threshold:
         return "escalate", "low confidence"
     if confidence < accept_threshold:
-        return "recheck", "mid confidence: Claude re-reads the path, may run the mapped test"
+        return "recheck", "mid confidence"
     return "accept", ""
-
-
-def read_excerpt(path):
-    if not path:
-        return ""
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
 
 
 def parse_shadow(value):
@@ -173,32 +105,37 @@ def parse_shadow(value):
 
 def build_parser():
     parser = argparse.ArgumentParser(description="Audit one contract clause with Jev.")
-    parser.add_argument("--clause", required=True, help="Clause id, e.g. AC-2")
-    parser.add_argument("--oracle", required=True, help="Business-observable expected outcome from Phase 2")
+    parser.add_argument("--check", action="store_true",
+                        help="Only report whether Jev is usable; run once at the start of Phase 3")
+    parser.add_argument("--clause", help="Clause id, e.g. AC-2")
+    parser.add_argument("--oracle", help="Business-observable expected outcome from Phase 2")
     parser.add_argument("--concrete-form", default="", help="The oracle bridged to code via UL-MAP/ARCH")
-    parser.add_argument("--test-excerpt", default="", help="File holding the mapped test; omit when no test was found")
-    parser.add_argument("--code-excerpt", default="", help="File holding the code path; omit when no code was found")
-    parser.add_argument("--shadow", required=True, type=parse_shadow,
+    parser.add_argument("--test-ref", action="append", metavar="PATH[:START[-END]]",
+                        help="Test lines for this clause; repeatable; omit when no test was found")
+    parser.add_argument("--code-ref", action="append", metavar="PATH[:START[-END]]",
+                        help="Code-path lines for this clause; repeatable; omit when no code was found")
+    parser.add_argument("--shadow", type=parse_shadow,
                         help="Claude's own verdict, written BEFORE running this script: '<test>,<code>'")
     parser.add_argument("--accept-threshold", type=float, default=0.85)
     parser.add_argument("--recheck-threshold", type=float, default=0.60)
+    parser.add_argument("--verbose", action="store_true", help="Include Jev's full probability distributions")
     return parser
 
 
-def audit(args, api_key, api_url, model):
+def audit(args, client):
     oracle_state = {"oracle": args.oracle, "concrete_form": args.concrete_form or "not pinned"}
-    test_excerpt = read_excerpt(args.test_excerpt)
-    code_excerpt = read_excerpt(args.code_excerpt)
+    test_lines = read_references(args.test_ref)
+    code_lines = read_references(args.code_ref)
 
-    if test_excerpt.strip():
-        test = ask_choice(api_url, api_key, model, dict(oracle_state, test_excerpt=test_excerpt),
-                          TEST_AUDIT_INSTRUCTIONS, TEST_AUDIT_CRITERIA)
+    if test_lines:
+        test = client.ask_choice(dict(oracle_state, test_lines=test_lines),
+                                 TEST_AUDIT_INSTRUCTIONS, TEST_AUDIT_CRITERIA)
     else:
         test = fixed_answer("no-test", TEST_AUDIT_CRITERIA)
 
-    if code_excerpt.strip():
-        code = ask_choice(api_url, api_key, model, dict(oracle_state, code_excerpt=code_excerpt),
-                          CODE_AUDIT_INSTRUCTIONS, CODE_AUDIT_CRITERIA)
+    if code_lines:
+        code = client.ask_choice(dict(oracle_state, code_lines=code_lines),
+                                 CODE_AUDIT_INSTRUCTIONS, CODE_AUDIT_CRITERIA)
     else:
         code = fixed_answer("not-implemented", CODE_AUDIT_CRITERIA)
 
@@ -206,33 +143,43 @@ def audit(args, api_key, api_url, model):
     agree = args.shadow == [test["choice"], code["choice"]]
     confidence = min(test["confidence"], code["confidence"])
     route, reason = derive_route(status, confidence, agree, args.accept_threshold, args.recheck_threshold)
-    return {
+    result = {
         "clause": args.clause,
         "status": status,
         "route": route,
         "reason": reason,
         "agree": agree,
-        "confidence": round(confidence, 4),
-        "test_audit": test,
-        "code_audit": code,
-        "shadow": {"test_audit": args.shadow[0], "code_audit": args.shadow[1]},
+        "jev_test": format_answer(test),
+        "jev_code": format_answer(code),
     }
+    if args.verbose:
+        result["test_probabilities"] = test["probabilities"]
+        result["code_probabilities"] = code["probabilities"]
+    return result
 
 
 def main():
-    args = build_parser().parse_args()
-    api_key = resolve_api_key()
-    if not api_key:
-        result = {"clause": args.clause, "route": "skipped",
-                  "reason": "JEV_API_KEY not set and no Keychain entry for service 'jev'"}
-    else:
-        api_url = os.environ.get("JEV_API_URL", DEFAULT_API_URL)
-        model = os.environ.get("JEV_MODEL", DEFAULT_MODEL)
-        try:
-            result = audit(args, api_key, api_url, model)
-        except (JevUnavailable, OSError) as error:
-            result = {"clause": args.clause, "route": "skipped", "reason": str(error)}
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    parser = build_parser()
+    args = parser.parse_args()
+    client = JevClient.from_environment()
+
+    if args.check:
+        print_compact(client.check())
+        return
+    missing = [flag for flag, value in (("--clause", args.clause), ("--oracle", args.oracle),
+                                        ("--shadow", args.shadow)) if not value]
+    if missing:
+        parser.error("the following arguments are required: " + ", ".join(missing))
+
+    try:
+        if not client.configured:
+            raise JevUnavailable(client.check()["reason"])
+        result = audit(args, client)
+    except BadReference as error:
+        parser.exit(2, "jev_audit.py: error: {}\n".format(error))
+    except JevUnavailable as error:
+        result = {"clause": args.clause, "route": "skipped", "reason": str(error)}
+    print_compact(result)
 
 
 if __name__ == "__main__":
