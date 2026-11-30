@@ -1,35 +1,33 @@
-# C# Test Design
+# Test Design
 
-## Stack
-**Default:** TUnit · NSubstitute · FluentAssertions `[7.2.2]`  
-**If the project already has a test framework in use → follow it instead.**
+This workflow owns what a test must **prove**: that the code meets an acceptance
+criterion. It does not own how tests are **written** in a given language. The test
+framework, naming, file layout, fixtures, helpers and mocking library belong to the
+project. Never bring in a framework or style of your own.
 
-## Naming
-`MethodName_Scenario_ExpectedBehavior`
+## Where the conventions come from
 
-## Structure (AAA)
-- `[Before(Test)]` — declare SUT + substituted interfaces as fields, initialize here
-- **Arrange** — setup inputs, call `Given...` helpers
-- **Act** — single call to SUT
-- **Assert** — one `Should()` chain
+Use the project's own conventions, in this order:
 
-## Helper Methods
-- `Given...` — extract mock setup out of Arrange block
-- `Create...` — extract `new` expressions for inputs / test data
+1. Project instructions — `CLAUDE.md` (root and nested), `.claude/rules/`, `AGENTS.md`,
+   or whatever rules file the project uses.
+2. The existing tests in the repo: their framework, naming, structure and helpers.
 
-## Assertions
-One `Should()` chain per test. Multiple assertions allowed only when verifying the same observable outcome.
+No tests and no rules yet? Ask the user which framework to use before writing the first
+test.
 
-## What to Mock
+## What every test must do
 
-| ✅ Mock | ❌ Don't mock |
-|--------|--------------|
-| Repository / external service interfaces | Domain models, value objects |
-| HTTP clients, message bus, email sender | Pure computation services |
-| File system, clock, randomness | In-memory collections |
+These rules come from the workflow's contract, not from any language:
 
-## Behavior Rules
-- Test through **public API only** — never via reflection or internal members
-- Assert on: return values, exceptions, boundary calls (`Received()`)
-- Never assert on private/internal state
-
+- **Trace to a case.** Every test covers one case from the test plan, and through it one
+  acceptance-criteria scenario in `PRD.md`.
+- **Expected values come from the spec.** The asserted value is the case's expected
+  outcome, derived from the PRD, never copied from running the implementation.
+- **One observable outcome per test.** Several assertions are fine only when they check
+  the same outcome.
+- **Test through the public API.** Assert on return values, raised errors, and calls
+  that reach a boundary. Never assert on private or internal state, and never reach
+  internals through reflection or test-only hooks.
+- **Fake only boundaries.** Replace what the code does not own (storage, network,
+  message bus, clock, randomness, file system). Keep the domain logic under test real.

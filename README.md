@@ -97,6 +97,8 @@ What code-first mode refuses to give up is the three guarantees TDD hands you fo
 
 Without those, "test-after" degrades into tests that describe whatever the code already does — green, worthless, and worse than nothing because they license the next change. Per-feature choice, with a recommendation (algorithmic / money / legacy → TDD; settled design, broad mechanical slice → code-first), and a bail-out back to red-green for any case whose expected outcome you can't state up front.
 
+The skill is **language-agnostic**. It owns what a test must prove and what must stay true during a refactor; the language, test framework, refactoring rules, and tooling come from your project (`CLAUDE.md`, `.claude/rules/`, linters, existing code). Cases are tracked in a plain `.sdd/{date}-{feature}/TEST-PLAN.md`, so no database is needed.
+
 ---
 
 ### `commit` — Commit Convention

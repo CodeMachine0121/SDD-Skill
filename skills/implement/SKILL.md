@@ -47,7 +47,8 @@ criteria) and **`ARCH.md`** (how it is structured).
    - **`ARCH.md`** — the change scope and the new/modified classes and modules with their responsibilities. Implement to this design; do not invent a different structure. Missing → warn ("Run `/architecture` first for a design to follow") and continue only if the user insists.
 2. Find `.sdd/UL-MAP.md` (fallback: root, `docs/`). Missing → warn, continue. Use its vocabulary for names.
 3. **Load the [`commit`](../commit/SKILL.md) skill** — it owns the commit convention for this workflow (English Conventional Commits, one commit per unit of work, no SDD identifiers). Follow it for every commit made in this run, in either mode.
-4. **Detect the test runner and the coverage tool** (see [code-first.md](references/code-first.md) for the per-stack table). Code-first mode needs coverage; if the project has none, say so now — the gate degrades to a manual diff audit and you must not claim a percentage.
+4. **Load the project's conventions.** This workflow is language-agnostic: it never prescribes a language, test framework, refactoring style, or storage. Those come from the project — `CLAUDE.md` (root and nested), `.claude/rules/`, `AGENTS.md`, configured linters, and the existing code and tests. Read them now and follow them for every test and refactor in this run.
+5. **Detect the test runner and the coverage tool** from those conventions, then from the project's build files, scripts, and CI config. Code-first mode needs coverage; if the project has none, say so now — the gate degrades to a manual diff audit and you must not claim a percentage.
 
 ---
 
@@ -96,7 +97,7 @@ or vertical slice:
 
 **5 · GATE 📊** — run coverage scoped to the changed code. **100% of new/changed lines and branches.** Anything uncovered → add the missing case (append it to the oracle table) or delete the code as speculative. Report the real number.
 
-**6 · REFACTOR 🔵** — apply the moves in [refactor.md](references/refactor.md). Run all module tests after each move; stop if any go red.
+**6 · REFACTOR 🔵** — apply the project's own refactoring rules under the guards in [refactor.md](references/refactor.md). Run all module tests after each move; stop if any go red.
 
 **7 · COMMIT ✅** — per the [`commit`](../commit/SKILL.md) skill: one commit per slice, implementation and its tests together; app integration (composition root / DI / endpoint / config) is its own commit. Every commit green, self-contained, and free of any leftover mutation from Phase 4.
 
@@ -108,9 +109,16 @@ Mode is a default, not a cage.
 
 ## Test design
 
-Both modes write tests the same way — behavior through the public API only, per
-[test-design.md](references/test-design.md). Code-first does not license
-testing internals just because the internals are already there.
+Both modes write tests the same way — in the project's own test conventions, proving
+behavior through the public API only, per [test-design.md](references/test-design.md).
+Code-first does not license testing internals just because the internals are already
+there.
+
+## Tracking
+
+Both modes track their cases in the feature's `TEST-PLAN.md`, a plain Markdown table
+described in [test-plan.md](references/test-plan.md). No database or extra tool is
+needed, and a later session can resume from it.
 
 ---
 

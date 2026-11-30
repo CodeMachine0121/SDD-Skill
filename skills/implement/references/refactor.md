@@ -1,43 +1,28 @@
-# Refactor Guide (C#)
+# Refactor Step
 
-Run **all module tests** after each move. Stop if any fail.
+This workflow owns **when** to refactor and **what must stay true** while you do. It
+does not own **how** to refactor: refactoring rules are language- and team-specific and
+belong to the project. Never bring in rules of your own for a particular language.
 
-## Rules
+## Where the rules come from
 
-| # | Rule | Violation → Fix |
-|---|------|----------------|
-| 1 | No `private` method | Too much / too little responsibility → extract class or inline |
-| 2 | No `private static` method | Method belongs to another type → move into that type |
-| 3 | Method ≤ 5 responsibilities | Count steps, not lines → split method or extract Decorator |
-| 4 | Parameters > 2 | Parameter cluster → extract `record` DTO |
-| 5 | Complex pre-conditions | Validation / auth / logging → Decorator pattern |
-| 6 | `if`/`switch` dispatching implementations | Missing abstraction → Strategy pattern |
-| 7 | Service/Domain layer is pure | No framework `using` → hide behind `IRepository` interface |
-| 8 | Model conversions on source model | Scattered mapping → move to `source.ToXxx()` instance method |
-| 9 | Fluent business logic | Imperative mutation → method chaining |
-| 10 | No deferred assignment | Declare then assign → ternary / LINQ / `switch` expression |
+Use the project's own conventions, in this order:
 
-## DI Lifetime
+1. Project instructions — `CLAUDE.md` (root and nested), `.claude/rules/`, `AGENTS.md`,
+   or whatever rules file the project uses.
+2. Linters, formatters and analyzers configured in the repo.
+3. The style of the surrounding code.
 
-| Lifetime | Use when |
-|----------|----------|
-| Transient | Lightweight, stateless |
-| Scoped | Per-request state (default; DbContext) |
-| Singleton | App-wide: config, cache, logging |
+None of these says anything about a point? Leave the code as it is rather than
+inventing a rule.
 
-❌ Never inject Scoped/Transient into Singleton → use `IServiceScopeFactory`  
-❌ Never inject Transient into Scoped
+## What must stay true
 
-## Checklist (in order)
-
-1. Resolve all `private` / `private static` violations
-2. Split any method exceeding 5 responsibilities
-3. Extract DTO record for parameters > 2
-4. Extract Decorator for complex pre-conditions
-5. Extract Strategy for conditional branch implementations
-6. Remove framework `using` from Service/Domain — add `IRepository`
-7. Move model conversions to source model as `To...()`
-8. Rewrite imperative sequences as fluent chains
-9. Replace deferred assignments with ternary / LINQ / switch expression
-10. Verify DI lifetimes — no lifetime pollution
-
+- **Behavior does not change.** Refactoring moves structure, never outcomes.
+- **Run all module tests after each move.** Stop and undo the move if any go red.
+- **Structure follows `ARCH.md`.** A refactor that changes the component boundaries or
+  responsibilities in `ARCH.md` is a design change: raise it with the user.
+- **Names follow `UL-MAP.md`.** A rename that drifts from the map's vocabulary is a
+  regression, not a cleanup.
+- **Stay inside the change scope.** Refactor what this feature touched; unrelated
+  clean-up belongs to `/improve-codebase` or its own change.

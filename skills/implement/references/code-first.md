@@ -21,9 +21,9 @@ implementation does not yet exist.
    invent it and do not defer it to "whatever the code does".
 3. Map each case to the component in `ARCH.md` that owns it, so the test lands at the
    right boundary.
-4. Track in SQL: `test_cases(id TEXT PK, prd_file TEXT, user_story TEXT, description TEXT,
-   expected_outcome TEXT, status TEXT DEFAULT 'pending')`. The `id` is internal tracking
-   only and **never** appears in a commit message.
+4. Write the cases, with their expected outcomes, to the feature's `TEST-PLAN.md` per
+   [test-plan.md](test-plan.md). The case ID is internal tracking only and **never**
+   appears in a commit message.
 5. **Jev oracle check (optional).** Write the pinned cases to a temporary JSON file outside
    the repo — `[{"case": "C1", "scenario": "<scenario title exactly as in PRD.md>",
    "expected": "<pinned expected outcome>"}, ...]` — and run
@@ -37,7 +37,7 @@ implementation does not yet exist.
 6. Present the list to the user for confirmation (add / remove / reword) before building,
    noting any rows Jev sent to review and what you did about them.
 
-Check for existing rows matching this PRD first → if found, ask to resume or reset.
+Check for an existing `TEST-PLAN.md` first → if found, ask to resume or reset.
 
 > The oracle table is frozen once BUILD starts. Editing an expected outcome afterwards to
 > match what the code produced is the exact failure this phase exists to prevent. If the
@@ -60,8 +60,9 @@ Check for existing rows matching this PRD first → if found, ask to resume or r
 
 ## Phase 3 · COVER 🧪 — write the tests
 
-Per [test-design.md](test-design.md): behavior through the public
-API only, AAA structure, one observable outcome per test, mock only boundaries.
+Per [test-design.md](test-design.md): written in the project's own test conventions,
+behavior through the public API only, one observable outcome per test, fake only
+boundaries.
 
 **The rule that makes test-after honest:**
 
@@ -90,15 +91,10 @@ Run the full suite. All green before Phase 4.
 TDD's RED step is not ceremony: it is the only proof that a test is connected to the
 behavior it claims to cover. Reconstruct it.
 
-**If the project has a mutation-testing tool, use it** — it does this exhaustively:
-
-| Stack | Tool |
-|---|---|
-| .NET / C# | Stryker.NET (`dotnet stryker`) |
-| TypeScript / JS | StrykerJS |
-| Java / Kotlin | PIT (`pitest`) |
-| Python | `mutmut`, `cosmic-ray` |
-| Go, others | usually none → do the manual loop |
+**If the project has a mutation-testing tool, use it** — it does this exhaustively. Find
+it the same way as the test runner: the project's rules (`CLAUDE.md`, `.claude/rules/`)
+first, then its build and dependency files. Do not install one the project does not use
+without asking.
 
 Scope it to the changed files. Target: **no surviving mutants** in the new code; any
 survivor is either a missing assertion or dead code. Equivalent mutants get named and
@@ -124,13 +120,9 @@ oracle row and falsify again.
 This is the condition that makes the whole trade legitimate — Ousterhout's "test after"
 is only sound if it ends at full coverage.
 
-| Stack | Command |
-|---|---|
-| .NET / C# | `dotnet test --collect:"XPlat Code Coverage"` (coverlet) |
-| TypeScript / JS | `vitest run --coverage` / `jest --coverage` |
-| Go | `go test ./... -coverprofile=cover.out && go tool cover -func=cover.out` |
-| Python | `pytest --cov=<pkg> --cov-report=term-missing` |
-| Java / Kotlin | JaCoCo report |
+Use the coverage command the project already defines — in its rules, its scripts or
+task runner, or its CI config. Found none? Say so and fall back to the manual audit
+below; do not guess a command for the stack.
 
 Rules:
 
@@ -151,11 +143,11 @@ Rules:
 
 ## Phase 6 · REFACTOR 🔵
 
-Apply [refactor.md](refactor.md). Run **all module tests** after each
-move; stop if any fail. Behavior must not change — the tests from Phase 3 are now the net
+Follow [refactor.md](refactor.md): the project's own refactoring rules, under the
+workflow's guards. Run **all module tests** after each move; stop if any fail. Behavior must not change — the tests from Phase 3 are now the net
 that lets you move safely, which is the payoff for having written them properly.
 
-Mark the covered cases `done` in SQL.
+Mark the covered cases `done` in `TEST-PLAN.md`.
 
 ---
 
