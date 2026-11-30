@@ -36,6 +36,33 @@ Every feature runs the same line, ending at `/contract`, which audits the finish
 
 ---
 
+## Installation
+
+This repo is both a Claude Code **plugin marketplace** (`SDD-Skill`) and the **plugin** it lists (`sdd-skills`). Inside Claude Code, add the marketplace, then install the plugin from it:
+
+```text
+/plugin marketplace add CodeMachine0121/SDD-Skill
+/plugin install sdd-skills@SDD-Skill
+```
+
+Or from your shell, without opening a session:
+
+```bash
+claude plugin marketplace add CodeMachine0121/SDD-Skill
+claude plugin install sdd-skills@SDD-Skill
+```
+
+Restart Claude Code and the skills are available — as `/clarify`, `/prd`, … or by their namespaced form, e.g. `/sdd-skills:clarify`. Run `/plugin` to see what is installed.
+
+To pick up a new release later:
+
+```text
+/plugin marketplace update SDD-Skill
+/plugin update sdd-skills@SDD-Skill
+```
+
+---
+
 ## Skills
 
 ### `ubiquitous-language-mapping` — Ubiquitous Language Map
