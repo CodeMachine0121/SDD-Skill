@@ -5,8 +5,8 @@ out of code-first) where the expected outcome has to be worked out step by step.
 pre-flight in [SKILL.md](../SKILL.md) has already loaded `PRD.md`, `ARCH.md`,
 `UL-MAP.md` and the [`commit`](../../commit/SKILL.md) skill.
 
-Check SQL `test_cases` for existing rows matching this PRD first → if found, ask to
-resume (skip to the Cycle) or reset.
+Cases are tracked in the feature's `TEST-PLAN.md` ([format](test-plan.md)). Check for an
+existing one first → if found, ask to resume (skip to the Cycle) or reset.
 
 ---
 
@@ -17,11 +17,10 @@ resume (skip to the Cycle) or reset.
    coverage. Skip empty/TBD rows. Also propose derived cases from Sections 4 & 6 edge
    cases/business rules. Map each case to the component in `ARCH.md` that owns it, so
    each test lands at the right boundary.
-2. SQL schema: `test_cases(id TEXT PK, prd_file TEXT, user_story TEXT, description TEXT,
-   status TEXT DEFAULT 'pending')` — the `id` is for internal tracking only and **never**
-   appears in a commit message.
+2. Write the cases to `TEST-PLAN.md` per [test-plan.md](test-plan.md), all `pending`.
+   The case ID is for internal tracking only and **never** appears in a commit message.
 3. Present the plan to the user for confirmation (add/remove/reword). Apply edits to
-   SQL, then start the Cycle.
+   `TEST-PLAN.md`, then start the Cycle.
 
 ---
 
@@ -38,7 +37,7 @@ For each `pending` test case:
 
 **REFACTOR** — Apply moves from [refactor.md](refactor.md) without changing behavior.
 - Run **all module tests** after each change. All must stay green.
-- Mark the test case `done` in SQL.
+- Mark the case `done` in `TEST-PLAN.md`.
 
 **COMMIT** — Commit this cycle before starting the next test case, per the
 [`commit`](../../commit/SKILL.md) skill.

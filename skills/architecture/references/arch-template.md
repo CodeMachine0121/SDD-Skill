@@ -2,7 +2,7 @@
 
 **Status:** [Draft / Confirmed]
 **Source PRD:** `.sdd/{yyyy-MM-dd}-{feature-slug}/PRD.md`
-**Tech context:** [key stack / layer from PROJECT.md, e.g. .NET · Clean Architecture]
+**Tech context:** [key stack / layer from PROJECT.md, e.g. web API · layered architecture]
 
 ---
 

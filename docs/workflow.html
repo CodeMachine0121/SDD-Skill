@@ -252,7 +252,7 @@
     <div class="card main">
       <h3><span class="num">5</span> implement</h3>
       <p class="cmds">/implement code-first · /implement tdd · /implement</p>
-      <p class="desc">實作入口,預設 <strong>code-first</strong>,也可依功能<strong>改用 TDD</strong>:<strong>TDD 模式</strong>逐案 red-green-refactor(先從 PRD 情境列 test plan,每個 cycle 都 commit,進度存 SQL 可續作);<strong>code-first 模式</strong>(Uncle Bob 鬆綁 / Ousterhout 主張)先把整個 slice 寫完再補測試。理由:TDD 小步是為了「人類短期記憶」而設的紀律,對記得住整個功能的模型未必適用——但前提是最後要 100% 覆蓋。code-first 必須把 TDD 白送的三個保證買回來:<strong>先釘 oracle</strong>(動工前從 PRD 寫死預期結果並凍結)、<strong>falsify</strong>(刻意打壞行為確認測試會紅,或跑 mutation testing)、<strong>覆蓋率關卡</strong>(新增/變更程式碼 100% 行與分支,否則刪掉)。說不出預期結果的個案隨時退回 red-green。</p>
+      <p class="desc">實作入口,預設 <strong>code-first</strong>,也可依功能<strong>改用 TDD</strong>:<strong>TDD 模式</strong>逐案 red-green-refactor(先從 PRD 情境列 test plan,每個 cycle 都 commit,進度記在 feature 資料夾的 <code>TEST-PLAN.md</code> 可續作);<strong>code-first 模式</strong>(Uncle Bob 鬆綁 / Ousterhout 主張)先把整個 slice 寫完再補測試。理由:TDD 小步是為了「人類短期記憶」而設的紀律,對記得住整個功能的模型未必適用——但前提是最後要 100% 覆蓋。code-first 必須把 TDD 白送的三個保證買回來:<strong>先釘 oracle</strong>(動工前從 PRD 寫死預期結果並凍結)、<strong>falsify</strong>(刻意打壞行為確認測試會紅,或跑 mutation testing)、<strong>覆蓋率關卡</strong>(新增/變更程式碼 100% 行與分支,否則刪掉)。說不出預期結果的個案隨時退回 red-green。</p>
       <div class="io">
         <div><span class="k">Input</span> <code>PRD.md</code> + <code>ARCH.md</code>,並選擇模式(skill 會給建議)</div>
         <div><span class="k">Output</span> 實作程式碼 + 測試(綠燈套件)+ commits;code-first 另附覆蓋率與 falsify 報告</div>
