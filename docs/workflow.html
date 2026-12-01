@@ -171,11 +171,11 @@
   <header>
     <div class="eyebrow">sdd-skills · Claude Code Plugin</div>
     <h1>從領域語言到正式程式碼的開發工作流</h1>
-    <p class="lede">9 個 skill 各自負責一個階段,職責分明、交接乾淨。所有 skill 共用 <code>.sdd/</code> 資料夾作為工作區,形成領域知識、需求與決策的活紀錄。可選搭配 <a href="#jev">Jev</a>(另一個決策模型)在每個階段做獨立檢查。</p>
+    <p class="lede">10 個 skill 各自負責一個階段,職責分明、交接乾淨。所有 skill 共用 <code>.sdd/</code> 資料夾作為工作區,形成領域知識、需求與決策的活紀錄。可選搭配 <a href="#jev">Jev</a>(另一個決策模型)在每個階段做獨立檢查。</p>
   </header>
 
   <h2>主線流程</h2>
-  <p class="section-sub">地基先行(每個專案一次,之後持續更新)→ 每個功能都走同一條主線,由左至右串接,最後以 <code>contract</code> 當最終關卡。</p>
+  <p class="section-sub">地基先行(每個專案一次,之後持續更新)→ 每個功能都走同一條主線,由左至右串接:<code>contract</code> 守規格,<code>review</code> 在全新對話(最好換另一家模型)守 diff 與資安,<code>pr-prep</code> 分級風險並備好 PR,之後交給既有 CI 與 CODEOWNERS。</p>
   <div class="flow">
     <div class="flow-node foundation">
       <span class="cmd">ul-mapping</span>
@@ -192,11 +192,14 @@
     <div class="arrow">→</div>
     <div class="flow-node main"><span class="cmd">improve-codebase</span><span class="tag">深模組重構</span></div>
     <div class="arrow">→</div>
-    <div class="flow-node main"><span class="cmd">contract</span><span class="tag">最終關卡 · 契約驗證</span></div>
+    <div class="flow-node main"><span class="cmd">contract</span><span class="tag">規格關卡 · 契約驗證</span></div>
+    <div class="arrow">→</div>
+    <div class="flow-node main"><span class="cmd">review</span><span class="tag">獨立審查 · diff + 資安</span></div>
+    <div class="arrow">→</div>
+    <div class="flow-node main"><span class="cmd">pr-prep</span><span class="tag">風險分級 · PR 草稿</span></div>
   </div>
   <div class="aux-row">
     <span class="aux-chip">＋ commit · 提交規範</span>
-    <span class="aux-chip">＋ visionize · 計畫可視化</span>
     <span style="font-size:12px;color:var(--fg-soft);align-self:center;">← 隨時可用,不綁功能</span>
   </div>
   <div class="legend">
@@ -262,7 +265,7 @@
     <div class="card main">
       <h3><span class="num">6</span> improve-codebase</h3>
       <p class="cmds">/improve-codebase</p>
-      <p class="desc">找出散落邏輯,收斂成 <strong>deep module</strong>(穩定介面吸收複雜度,呼叫端保持簡單),並補介面測試。在功能中位於 <code>implement</code> 之後、<code>contract</code> 之前,讓最終稽核看到的是重構後的程式碼;也可不綁功能隨時跑。</p>
+      <p class="desc">找出散落邏輯,收斂成 <strong>deep module</strong>(穩定介面吸收複雜度,呼叫端保持簡單),並補介面測試。在功能中位於 <code>implement</code> 之後、<code>contract</code> 之前,讓規格稽核看到的是重構後的程式碼;也可不綁功能隨時跑。</p>
       <div class="io">
         <div><span class="k">Input</span> 剛完成的功能程式碼(或指定要改善的既有 codebase)</div>
         <div><span class="k">Output</span> 重構後的模組 + 介面測試,仍全綠</div>
@@ -272,10 +275,30 @@
     <div class="card main">
       <h3><span class="num">7</span> contract</h3>
       <p class="cmds">/contract</p>
-      <p class="desc"><strong>功能的最終關卡。</strong>以<strong>驗收準則(AC)為 oracle</strong> 驗證重構後的實作是否符合契約(PRD 優先,否則 BRIEF)。每條 clause 先從規格推導應有結果,再<strong>獨立</strong>判斷測試有無斷言它、程式碼有無產出它。標出 violations / mis-asserted / gaps / partial / orphans。有 Jev key 時,Jev 也對每條 clause 做同樣兩項判斷,由固定規則決定 Status 與 Route(accept / recheck / 升級給你)。屬<strong>靜態稽核</strong>,不跑完整套件,不改 source。</p>
+      <p class="desc"><strong>功能的規格關卡。</strong>以<strong>驗收準則(AC)為 oracle</strong> 驗證重構後的實作是否符合契約(PRD 優先,否則 BRIEF)。每條 clause 先從規格推導應有結果,再<strong>獨立</strong>判斷測試有無斷言它、程式碼有無產出它。標出 violations / mis-asserted / gaps / partial / orphans。有 Jev key 時,Jev 也對每條 clause 做同樣兩項判斷,由固定規則決定 Status 與 Route(accept / recheck / 升級給你)。屬<strong>靜態稽核</strong>,不跑完整套件,不改 source。</p>
       <div class="io">
         <div><span class="k">Input</span> 完成並重構後的實作 + <code>.sdd/{feature}/</code> 契約文件</div>
         <div><span class="k">Output</span> <code>.sdd/{feature}/CONTRACT.md</code>(Traceability Matrix)</div>
+      </div>
+    </div>
+
+    <div class="card main">
+      <h3><span class="num">8</span> review</h3>
+      <p class="cmds">/review · /review init</p>
+      <p class="desc"><strong>獨立 diff 與資安審查。</strong><code>contract</code> 只證明程式碼符合 PRD,抓不到 PRD 沒寫的洞(越權、跨模組副作用、併發、secrets 外洩)。本 stage <strong>強制全新 context</strong>:若目前對話寫過這些程式碼就拒審,並印出可貼到新對話(最好換另一家模型)的交接提示。只讀 branch diff、<code>ARCH.md</code> 與 <code>.sdd/REVIEW.md</code>,分「整合/Bug」與「資安」兩輪檢查;資安輪先跑掃描腳本(包裝專案已有的 SARIF 掃描工具、內建 secret 檢查、比對 CISA KEV 已遭利用漏洞清單,規則與漏洞資料連網更新),結果只當候選,逐條驗證後才算數;每條發現都要有 <code>file:line</code> 與具體失敗情境,且先試著反駁才回報。分級為 <strong>Important</strong>(阻斷)、Nit、Pre-existing(記錄不阻斷);只有人類能寫理由撤銷 Important。修正後重審最多 <strong>3 輪</strong>,第 2 輪起只看新 diff,超過就升級給人類重評設計。</p>
+      <div class="io">
+        <div><span class="k">Input</span> branch diff + <code>ARCH.md</code> + <code>.sdd/REVIEW.md</code>(首次使用時協助建立)</div>
+        <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/REVIEW-REPORT.md</code>(每輪附加)</div>
+      </div>
+    </div>
+
+    <div class="card main">
+      <h3><span class="num">9</span> pr-prep</h3>
+      <p class="cmds">/pr-prep</p>
+      <p class="desc"><strong>風險分級與 PR 草稿。</strong>先確認目前 HEAD 的 review 為 PASS、<code>CONTRACT.md</code> 沒有已知規格失敗。依 <code>REVIEW.md</code> 的敏感路徑與門檻,把變更分成 Low / Medium / High 並列出每條觸發的規則,也檢查敏感路徑有沒有 CODEOWNERS 覆蓋。PR 描述只取自來源:PRD 摘要、當下實跑的測試結果、contract 與 review 統計、回滾方式,以及最值得人類看的 2–3 段程式碼。未經要求不 push、不開 PR。</p>
+      <div class="io">
+        <div><span class="k">Input</span> 已 commit 的 branch + <code>PRD</code> · <code>CONTRACT</code> · <code>REVIEW-REPORT</code> · <code>REVIEW.md</code></div>
+        <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/PR.md</code></div>
       </div>
     </div>
 
@@ -286,16 +309,6 @@
       <div class="io">
         <div><span class="k">Input</span> 工作區的變更(或由 <code>implement</code> 內部呼叫)</div>
         <div><span class="k">Output</span> 一到多個綠燈、自包含的 commit;未經要求不 push、不開 PR</div>
-      </div>
-    </div>
-
-    <div class="card aux">
-      <h3><span class="num">＋</span> visionize</h3>
-      <p class="cmds">/visionize</p>
-      <p class="desc">把 BRIEF/PRD 變成一頁自包含 HTML,讓團隊「看見」計畫(目標、範圍、人物誌、流程圖、Gherkin 情境、風險)。只投影不創作,缺漏標 <code>TBD</code>。</p>
-      <div class="io">
-        <div><span class="k">Input</span> <code>.sdd/{date}-{feature}/</code> 內的 BRIEF 和/或 PRD</div>
-        <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/VISION.html</code></div>
       </div>
     </div>
 
@@ -359,10 +372,24 @@
         </tr>
         <tr>
           <td><code>contract</code><br><small>/contract</small></td>
-          <td>主線 · 最終關卡</td>
+          <td>主線 · 規格關卡</td>
           <td>以驗收準則(AC)為 oracle 做靜態符合度稽核,標出 violations / mis-asserted / gaps / orphans;可選 Jev 獨立判斷</td>
           <td>重構後的實作 + 契約文件</td>
           <td><code>CONTRACT.md</code></td>
+        </tr>
+        <tr>
+          <td><code>review</code><br><small>/review · /review init</small></td>
+          <td>主線 · 獨立審查</td>
+          <td>在全新對話(最好換模型)審 diff:整合/Bug 與資安兩輪,Important 阻斷,最多 3 輪</td>
+          <td>branch diff + <code>ARCH.md</code> + <code>REVIEW.md</code></td>
+          <td><code>REVIEW-REPORT.md</code></td>
+        </tr>
+        <tr>
+          <td><code>pr-prep</code><br><small>/pr-prep</small></td>
+          <td>主線</td>
+          <td>風險分級(Low/Medium/High)並從來源文件產出 PR 描述</td>
+          <td>已 commit 的 branch + 各 <code>.sdd/</code> 文件</td>
+          <td><code>PR.md</code></td>
         </tr>
         <tr>
           <td><code>commit</code><br><small>/commit</small></td>
@@ -370,13 +397,6 @@
           <td>共用提交規範:Conventional Commits、一單位一 commit、不放 SDD 編號、一律英文</td>
           <td>工作區變更(或由 implement 呼叫)</td>
           <td>綠燈、自包含的 commits</td>
-        </tr>
-        <tr>
-          <td><code>visionize</code><br><small>/visionize</small></td>
-          <td>輔助</td>
-          <td>把 BRIEF/PRD 投影成一頁可視化 HTML</td>
-          <td>BRIEF 和/或 PRD</td>
-          <td><code>VISION.html</code></td>
         </tr>
       </tbody>
     </table>
@@ -459,11 +479,11 @@
   <div class="cards">
     <div class="card foundation">
       <h3>新專案起手</h3>
-      <p class="desc"><code>/ul-init</code> → <code>/prd project</code><br>先建立領域地基與專案總覽。</p>
+      <p class="desc"><code>/ul-init</code> → <code>/prd project</code> → <code>/review init</code><br>先建立領域地基、專案總覽與審查規範。</p>
     </div>
     <div class="card main">
       <h3>開發新功能</h3>
-      <p class="desc">(已有 <code>UL-MAP.md</code>)<code>/clarify</code> → <code>/prd</code> →(可選 <code>/visionize</code>)→ <code>/architecture</code> → <code>/implement code-first</code> → <code>/improve-codebase</code> → <code>/contract</code><br>需要時改用 <code>/implement tdd</code>。有 Jev key 時,<code>/clarify</code> 會建議小變更可略過哪些 stage。</p>
+      <p class="desc">(已有 <code>UL-MAP.md</code>)<code>/clarify</code> → <code>/prd</code>→ <code>/architecture</code> → <code>/implement code-first</code> → <code>/improve-codebase</code> → <code>/contract</code> →(新對話)<code>/review</code> → <code>/commit</code> → <code>/pr-prep</code><br>需要時改用 <code>/implement tdd</code>。有 Jev key 時,<code>/clarify</code> 會建議小變更可略過哪些 stage。</p>
     </div>
     <div class="card aux">
       <h3>持續維護(不綁功能)</h3>
@@ -472,7 +492,7 @@
   </div>
 
   <footer>
-    共享工作區 <code>.sdd/</code> 結構:<code>UL-MAP.md</code> · <code>PROJECT.md</code> · <code>{yyyy-MM-dd}-{feature}/</code>(<code>BRIEF.md</code> · <code>PRD.md</code> · <code>ARCH.md</code> · <code>VISION.html</code> · <code>CONTRACT.md</code>)<br>
+    共享工作區 <code>.sdd/</code> 結構:<code>UL-MAP.md</code> · <code>PROJECT.md</code> · <code>REVIEW.md</code> · <code>{yyyy-MM-dd}-{feature}/</code>(<code>BRIEF.md</code> · <code>PRD.md</code> · <code>ARCH.md</code> · <code>CONTRACT.md</code> · <code>REVIEW-REPORT.md</code> · <code>PR.md</code>)<br>
     由 sdd-skills 產生 · 單檔自包含文件。
   </footer>
 

@@ -9,8 +9,8 @@
   "plugins": [
     {
       "name": "sdd-skills",
-      "description": "A Claude Code plugin whose skills guide software development from domain language all the way to production-ready code, covering ubiquitous language mapping, requirements clarification, PRD, architecture design, implementation (TDD or code-first), commit convention, codebase improvement, contract verification, and optional independent checks by the Jev decision model.",
-      "version": "1.9.0",
+      "description": "A Claude Code plugin whose skills guide software development from domain language all the way to production-ready code, covering ubiquitous language mapping, requirements clarification, PRD, architecture design, implementation (TDD or code-first), commit convention, codebase improvement, contract verification, independent cross-provider diff and security review, pull-request risk grading, and optional independent checks by the Jev decision model.",
+      "version": "2.0.0",
       "author": {
         "name": "James Hsueh",
         "email": "asdfg55887@gmail.com"
@@ -21,7 +21,7 @@
         "url": "https://github.com/CodeMachine0121/SDD-Skill.git"
       },
       "homepage": "https://github.com/CodeMachine0121/SDD-Skill",
-      "keywords": ["sdd", "tdd", "code-first", "implement", "commit", "conventional-commits", "prd", "ubiquitous-language", "clarify", "architecture", "refactoring", "domain-driven-design", "visionize", "contract", "jev"]
+      "keywords": ["sdd", "tdd", "code-first", "implement", "commit", "conventional-commits", "prd", "ubiquitous-language", "clarify", "architecture", "refactoring", "domain-driven-design", "contract", "code-review", "security-review", "pull-request", "jev"]
     }
   ]
 }
