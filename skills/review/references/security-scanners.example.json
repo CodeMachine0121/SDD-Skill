@@ -1,0 +1,24 @@
+{
+  "use_defaults": false,
+  "kev": true,
+  "scanners": [
+    {
+      "name": "semgrep",
+      "command": ["semgrep", "scan", "--config", "p/default", "--sarif", "--output", "{sarif}", "--metrics", "off", "--quiet", "{root}"],
+      "network": true,
+      "timeout": 900
+    },
+    {
+      "name": "osv-scanner",
+      "command": ["osv-scanner", "--format", "sarif", "--output", "{sarif}", "-r", "{root}"],
+      "network": true,
+      "timeout": 600
+    },
+    {
+      "name": "gitleaks",
+      "command": ["gitleaks", "detect", "--no-banner", "--no-git", "--source", "{root}", "--report-format", "sarif", "--report-path", "{sarif}"],
+      "network": false,
+      "timeout": 600
+    }
+  ]
+}
