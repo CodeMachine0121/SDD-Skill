@@ -23,7 +23,7 @@ Run it when the developer asks, never as part of another stage.
 
 | Command | Scope |
 |---|---|
-| `/sdd-gc` | specs, then review rules |
+| `/sdd-gc` | specs and review rules; search the review reports for rule hits **before** deleting any folder |
 | `/sdd-gc specs [topic or folder]` | specs only, optionally one area |
 | `/sdd-gc review` | `.sdd/REVIEW.md` only |
 
@@ -73,8 +73,8 @@ Take at most **5** old folders per run, explicit statements first. Report how ma
 Skip this step for retired features: their whole folder is deleted. If part of the behavior is
 still in the code, the feature is not retired; list what remains and leave the folder.
 
-For each pair, list every scenario, business rule and out-of-scope item of the old `PRD.md`
-(or `BRIEF.md`), and every decision in its `ARCH.md` that still explains existing code:
+For each pair, list every scenario, business rule, edge case, non-functional requirement and
+out-of-scope item of the old `PRD.md` (or every requirement and example of its `BRIEF.md`), and every decision in its `ARCH.md` that still explains existing code:
 
 | Verdict | Evidence needed | What happens |
 |---|---|---|
@@ -123,7 +123,8 @@ redirecting it. For a replaced spec, do all of them:
 1. **Newer `PRD.md`:**
    - **Changes to Earlier Behavior** — one row per replaced rule: previous, now, why.
    - **Section 3** — add each scenario carried over, word for word, under its user story, with
-     `Carried over, unchanged` below the story heading. Business rules go to Section 4. Never
+     `Carried over, unchanged` below the story heading. Business rules and edge cases go to
+     Section 4, non-functional requirements to Section 6, out-of-scope items to Section 1. Never
      reword a rule while moving it.
    No `PRD.md` in the newer folder → do the same in `BRIEF.md`.
 2. **Newer `ARCH.md`:** add the decisions that still explain existing code, and map the
@@ -160,7 +161,8 @@ Read `.sdd/REVIEW.md` and judge each **Fail condition** and **Do not report** it
 | **Never triggered** | no finding in any `REVIEW-REPORT.md` matches it | information only |
 
 - **Never triggered is not a reason to remove.** A rule everyone follows looks the same as a
-  useless one. Show it, with how many reports were searched, and let the developer decide.
+  useless one. Show it, with how many reports were searched (deleted folders
+  took theirs along), and let the developer decide.
 - A tool that covers only part of a rule does not enforce it: keep the uncovered part.
 - Security, personal data and money rules are proposed for removal only when their code is gone.
 - Also list *Sensitive paths* and *Ignore paths* that no longer match any file.
