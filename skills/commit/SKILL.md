@@ -55,6 +55,7 @@ type(scope): summary
 |---|---|
 | **A completed TDD cycle** | The test **and** its implementation together, plus the refactor done in that cycle. They are one behavior; splitting them produces a commit that is red on its own. |
 | **An app integration** | Wiring a component into the composition root / DI container / route table / config. **Its own commit**, separate from the behavior cycles it wires up. |
+| **A feature's acceptance tests** | The tests, data and settings `/ac-prep` wrote before the feature exists. They are red on purpose, so they must be excluded from the default test run; that run stays green at this commit. |
 | **A standalone refactor** | Structure-only moves not belonging to any one cycle. |
 
 Rules that follow from this:

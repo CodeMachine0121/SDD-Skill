@@ -5,9 +5,9 @@ Run by /clarify at the end of Step 1, with Claude's plain-language understanding
 the goal. Jev picks small / medium / large; a fixed table maps the size to stages.
 The output is a recommendation for the user, who makes the call.
 
-  small   clarify -> prd -> implement (code-first) -> contract
-  medium  clarify -> prd -> architecture -> implement (code-first) -> contract
-  large   clarify -> prd -> architecture -> implement (code-first) -> improve-codebase -> contract
+  small   clarify -> prd -> ac-prep -> implement (code-first) -> ac-prep verify -> contract
+  medium  clarify -> prd -> architecture -> ac-prep -> implement (code-first) -> ac-prep verify -> contract
+  large   clarify -> prd -> architecture -> ac-prep -> implement (code-first) -> improve-codebase -> ac-prep verify -> contract
 
 Below --min-confidence (default 0.60) the recommendation is the full pipeline.
 Prints one compact JSON line. Without Jev: {"available":false,"reason":...}; exit 0.
@@ -30,9 +30,9 @@ SIZE_CRITERIA = {
              "about structure, or changes how existing parts fit together.",
 }
 STAGES = {
-    "small": ["clarify", "prd", "implement (code-first)", "contract"],
-    "medium": ["clarify", "prd", "architecture", "implement (code-first)", "contract"],
-    "large": ["clarify", "prd", "architecture", "implement (code-first)", "improve-codebase", "contract"],
+    "small": ["clarify", "prd", "ac-prep", "implement (code-first)", "ac-prep verify", "contract"],
+    "medium": ["clarify", "prd", "architecture", "ac-prep", "implement (code-first)", "ac-prep verify", "contract"],
+    "large": ["clarify", "prd", "architecture", "ac-prep", "implement (code-first)", "improve-codebase", "ac-prep verify", "contract"],
 }
 
 

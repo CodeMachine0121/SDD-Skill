@@ -125,7 +125,7 @@ judgments**, each measured against the Phase 2 oracle (never test-vs-code):
 1. **Locate implementation** — which code satisfies the clause? Record `file:line`
    (most specific site). Start from `ARCH.md`'s mapped component if present;
    otherwise bridge business wording → code names via UL-MAP.
-2. **Locate the test** — which test claims this clause? Record its name / `file:line`.
+2. **Locate the test** — which test claims this clause? If the feature has an `AC-PLAN.md`, its table maps scenarios to acceptance tests; it is a map, not evidence. Record its name / `file:line`.
 3. **Test audit — does the test assert the oracle?**
    | Value | Meaning |
    |---|---|

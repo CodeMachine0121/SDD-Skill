@@ -34,7 +34,7 @@ When the user presents a request, **investigate before asking anything**. Do **n
 5. **Size the change with Jev (optional).** Run
    `python3 <this skill's base directory>/scripts/jev_size.py --goal "<your goal statement>" --findings "<what investigation found: existing places it touches, what is new>"`.
    - `{"available":false,...}` → say nothing about sizing and continue as usual.
-   - Otherwise present Jev's recommendation in one line, e.g. *"Jev sizes this as medium (0.88). Recommended stages: clarify → prd → architecture → implement (code-first) → contract."* The user decides; record the chosen stages under **Context / Background** in the brief.
+   - Otherwise present Jev's recommendation in one line, e.g. *"Jev sizes this as medium (0.88). Recommended stages: clarify → prd → architecture → ac-prep → implement (code-first) → ac-prep verify → contract."* The user decides; record the chosen stages under **Context / Background** in the brief.
 
 ---
 

@@ -23,6 +23,7 @@ feat(checkout): let members redeem one coupon per order
 ## Testing
 
 - `{test command from PROJECT.md}` on `{short sha}`: {passed}/{total} passed
+- End-to-end acceptance tests: {P}/{E} green at `{short sha}` {or: none for this feature}
 - Spec conformance: {X}/{N} acceptance scenarios conform
 - Independent review: {k} round(s), reviewer {model/provider}; {i} Important found, {f} fixed, {d} dismissed by a human
 - {Manual checks, if any}
