@@ -12,6 +12,7 @@ Inspired by Matt Pocock's talk [*It Ain't Broke: Why Software Fundamentals Matte
 
 ```
 ubiquitous-language-mapping · prd project · review init      ← once per project
+sdd-gc                                                       ← whenever you want to clean up .sdd/
 
 clarify → prd → architecture → ac-prep → implement → improve-codebase
                                tests red   code-first │ tdd
@@ -34,6 +35,7 @@ Every stage reads and writes plain files under `.sdd/`. After `pr-prep`, your ex
 | `review` | `/review`, `/review init` | Diff and security gate in a fresh context, ideally another model; graded findings, max 3 rounds | `REVIEW-REPORT.md`, `.sdd/REVIEW.md` |
 | `commit` | `/commit` | English Conventional Commits, one per unit of work, no SDD ids in messages | commits |
 | `pr-prep` | `/pr-prep` | Grades risk (Low/Medium/High) and drafts the PR from verified sources | `PR.md` |
+| `sdd-gc` | `/sdd-gc [specs\|review]` | On demand, outside the workflow: carries what is still valid from replaced specs into the newer one, deletes the old folder, and prunes review rules. Confirms first | updated `.sdd/` |
 
 Only `implement` and `improve-codebase` edit production code; `ac-prep` writes tests and test data. All skills are language- and tool-agnostic: the language, test framework and commands come from your project.
 
