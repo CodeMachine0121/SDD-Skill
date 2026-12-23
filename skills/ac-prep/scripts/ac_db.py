@@ -21,7 +21,7 @@ Configuration
               placeholders: {host} {port} {database} {user} {password} {url} {adonet}
 
 Usage
-  ac_db.py prepare            up + migrate + seed + snapshot, from an empty database
+  ac_db.py prepare            new container + migrate + seed + snapshot; replaces an existing one
   ac_db.py restore            put the baseline back (cuts off open sessions)
   ac_db.py run -- CMD ...     run CMD with the AC-DB variables set (app, tests, migration)
   ac_db.py sessions           count clients connected to the AC-DB; proves the app uses it
@@ -32,8 +32,13 @@ AC_DB_PASSWORD, AC_DB_URL, plus the variables in "env".
 
 Safety
   Only containers carrying this script's label are ever touched. The port is bound to
-  127.0.0.1. Database statements run inside the container, so no address outside it can
-  be reached by a wrong setting.
+  127.0.0.1. The script's own statements and "sql" steps run inside the container.
+  A "run" step is the project's own command and connects wherever its settings say: confirm
+  which variable it reads before the first `prepare`. The script refuses a "run" step
+  without "env", hides inherited variables that hold a database address, and fails when
+  the AC-DB has no tables after `migrate`. The last check notices a wrong target only
+  afterwards; it does not prevent one.
+  Use one checkout for one run at a time: commands here do not lock each other out.
 
 Exit codes: 0 ok, 1 the step failed, 2 usage or configuration error,
 3 Docker or the database is unavailable. `run` returns the exit code of CMD.
@@ -55,6 +60,9 @@ from urllib.parse import quote
 LABEL = "sdd-skills.ac-db"
 READY_TIMEOUT_SECONDS = 180
 BASELINE = "ac_baseline"
+DATABASE_ADDRESS = re.compile(
+    r"^(jdbc:)?(postgres(ql)?|mysql|mariadb|sqlserver|mssql)(\+\w+)?://|"
+    r"\b(server|host|data source)\s*=.*\b(database|initial catalog|dbname)\s*=", re.IGNORECASE)
 
 
 class AcDbError(Exception):
@@ -107,12 +115,25 @@ class Postgres:
     def exists(self, database):
         return self.query(f"SELECT 1 FROM pg_database WHERE datname = '{database}';").strip() == "1"
 
-    def recreate(self):
-        self.query(f'DROP DATABASE IF EXISTS "{self.database}" WITH (FORCE);\nCREATE DATABASE "{self.database}";')
-
     def ensure(self):
         if not self.exists(self.database):
             self.query(f'CREATE DATABASE "{self.database}";')
+        # An interrupted snapshot or restore can leave it closed.
+        self.query(f'ALTER DATABASE "{self.database}" WITH ALLOW_CONNECTIONS true;')
+
+    def tables(self):
+        return int(self.query("SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema');",
+                              self.database))
+
+    @staticmethod
+    def copy_settings(source, target):
+        # CREATE DATABASE ... TEMPLATE leaves out the owner, grants and ALTER DATABASE ... SET values.
+        return (f"UPDATE pg_database t SET datdba = s.datdba, datacl = s.datacl FROM pg_database s "
+                f"WHERE s.datname = '{source}' AND t.datname = '{target}';\n"
+                f"INSERT INTO pg_db_role_setting (setdatabase, setrole, setconfig) "
+                f"SELECT t.oid, c.setrole, c.setconfig FROM pg_db_role_setting c "
+                f"JOIN pg_database s ON s.oid = c.setdatabase AND s.datname = '{source}' "
+                f"JOIN pg_database t ON t.datname = '{target}';\n")
 
     def script(self, text):
         self.query(text, self.database)
@@ -122,7 +143,8 @@ class Postgres:
         self.query(f'ALTER DATABASE "{self.database}" WITH ALLOW_CONNECTIONS false;')
         try:
             self.query(f"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{self.database}';\n"
-                       f'DROP DATABASE IF EXISTS {BASELINE};\nCREATE DATABASE {BASELINE} TEMPLATE "{self.database}";')
+                       f'DROP DATABASE IF EXISTS {BASELINE};\nCREATE DATABASE {BASELINE} TEMPLATE "{self.database}";\n'
+                       + self.copy_settings(self.database, BASELINE))
         finally:
             self.query(f'ALTER DATABASE "{self.database}" WITH ALLOW_CONNECTIONS true;')
 
@@ -131,10 +153,13 @@ class Postgres:
 
     def restore(self):
         self.query(f'DROP DATABASE IF EXISTS "{self.database}" WITH (FORCE);\n'
-                   f'CREATE DATABASE "{self.database}" TEMPLATE {BASELINE};')
+                   f'CREATE DATABASE "{self.database}" TEMPLATE {BASELINE} ALLOW_CONNECTIONS false;\n'
+                   + self.copy_settings(BASELINE, self.database)
+                   + f'ALTER DATABASE "{self.database}" WITH ALLOW_CONNECTIONS true;')
 
     def sessions(self):
-        return int(self.query(f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{self.database}';"))
+        return int(self.query(f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{self.database}' "
+                              "AND backend_type = 'client backend';"))
 
     def url(self, a):
         return f"postgresql://{a['user']}:{quote(a['password'])}@{a['host']}:{a['port']}/{a['database']}"
@@ -169,12 +194,11 @@ class MySql:
                 if "1094" not in str(error):  # 1094: that session has already ended
                     raise
 
-    def recreate(self):
-        self.cut_sessions()
-        self.query(f"DROP DATABASE IF EXISTS `{self.database}`; CREATE DATABASE `{self.database}`;")
-
     def ensure(self):
         self.query(f"CREATE DATABASE IF NOT EXISTS `{self.database}`;")
+
+    def tables(self):
+        return int(self.query(f"SELECT count(*) FROM information_schema.tables WHERE table_schema = '{self.database}';"))
 
     def script(self, text):
         self.query(text, self.database)
@@ -224,13 +248,11 @@ class SqlServer:
     def ping(self):
         self.query("SELECT 1;")
 
-    def recreate(self):
-        self.query(f"IF DB_ID('{self.database}') IS NOT NULL BEGIN "
-                   f"ALTER DATABASE [{self.database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
-                   f"DROP DATABASE [{self.database}]; END;\nGO\nCREATE DATABASE [{self.database}];")
-
     def ensure(self):
         self.query(f"IF DB_ID('{self.database}') IS NULL CREATE DATABASE [{self.database}];")
+
+    def tables(self):
+        return int(self.query("SELECT COUNT(*) FROM sys.tables;", self.database).split()[0])
 
     def script(self, text):
         self.query(text, self.database)
@@ -269,11 +291,11 @@ class AcDb:
         if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name):
             raise ConfigError(f"db.name must be lowercase letters, digits or '-' (got {name!r})")
         self.engine_name = config.get("engine")
-        if self.engine_name not in ENGINES:
+        if not isinstance(self.engine_name, str) or self.engine_name not in ENGINES:
             raise ConfigError(f"db.engine must be one of {', '.join(ENGINES)} (got {self.engine_name!r}); "
                               "for another database use the project's own container setup")
         database = config.get("database") or re.sub(r"\W", "_", name)
-        if not re.fullmatch(r"[A-Za-z0-9_]{1,60}", database) or database.lower() in (
+        if not isinstance(database, str) or not re.fullmatch(r"[A-Za-z0-9_]{1,60}", database) or database.lower() in (
                 BASELINE, "postgres", "template0", "template1", "mysql", "sys", "master", "model", "msdb", "tempdb"):
             raise ConfigError(f"db.database must be letters, digits or '_' and not a system name (got {database!r})")
         self.host_port = config.get("port")
@@ -288,6 +310,8 @@ class AcDb:
         self.container = f"ac-db-{name}-{hashlib.sha256(str(root).encode()).hexdigest()[:6]}"
         self.engine = ENGINES[self.engine_name](self.shell, database)
         self.image = config.get("image") or self.engine.image
+        if not isinstance(self.image, str):
+            raise ConfigError(f"db.image must be text (got {self.image!r})")
 
     @staticmethod
     def read_step(what, step):
@@ -305,7 +329,7 @@ class AcDb:
         """Run a shell script inside the container; values arrive as $1, $2, never spliced in."""
         return docker("exec", "--interactive", self.container, "sh", "-c", script, "sh", *args, stdin=stdin or "")
 
-    def inspect(self, check_engine=True):
+    def inspect(self, check_settings=True):
         """The container's details, or None when there is none. Refuses a container that is not ours."""
         try:
             found = json.loads(docker("container", "inspect", self.container))[0]
@@ -316,8 +340,14 @@ class AcDb:
         engine = (found["Config"]["Labels"] or {}).get(LABEL)
         if engine is None:
             raise AcDbError(f"container {self.container} was not created by this script; refusing to touch it")
-        if check_engine and engine != self.engine_name:
-            raise AcDbError(f"the AC-DB runs {engine} but the settings name {self.engine_name}; run `down` first")
+        if check_settings:
+            bindings = found["HostConfig"]["PortBindings"] or {}
+            port = next((b["HostPort"] for binding in bindings.values() for b in binding or []), "")
+            for what, actual, wanted in (("engine", engine, self.engine_name), ("image", found["Config"]["Image"], self.image),
+                                         ("port", port or "a free one", str(self.host_port or "a free one"))):
+                if actual != wanted:
+                    raise AcDbError(f"the AC-DB was created with {what} {actual} but the settings say {wanted}; "
+                                    "run `prepare` to replace it, or `down` to remove it")
         return found
 
     def require_running(self):
@@ -347,17 +377,17 @@ class AcDb:
         if found is None:
             password = "Ac1-" + secrets.token_hex(16)
             environment = {**self.engine.extra_environment, self.engine.password_variable: password}
-            args = ["run", "--detach", "--name", self.container, "--label", f"{LABEL}={self.engine_name}",
+            args = ["create", "--name", self.container, "--label", f"{LABEL}={self.engine_name}",
                     "--publish", f"127.0.0.1:{self.host_port or ''}:{self.engine.port}"]
             if self.engine.platform:
                 args += ["--platform", self.engine.platform]
             for key in environment:
                 args += ["--env", key]  # the value comes from our environment, not the argument list
+            created = docker(*args, self.image, env={**os.environ, **environment}).strip()
             try:
-                docker(*args, self.image, env={**os.environ, **environment})
+                docker("start", created)
             except AcDbError:
-                # A failed start can leave an empty container behind.
-                execute(["docker", "rm", "--force", "--volumes", self.container])
+                execute(["docker", "rm", "--force", "--volumes", created])
                 raise
         elif not found["State"]["Running"]:
             docker("start", self.container)
@@ -387,6 +417,9 @@ class AcDb:
         if step is None:
             return
         if "run" in step:
+            if not self.app_environment:
+                raise ConfigError(f"db.{what} runs a project command, but db.env is empty, so nothing points that "
+                                  "command at the AC-DB; map the variable it reads")
             code = self.run(step["run"], stdout=sys.stderr)
             if code != 0:
                 raise AcDbError(f"{what} failed with exit code {code}: {' '.join(step['run'])}")
@@ -398,6 +431,8 @@ class AcDb:
         for file in files:
             try:
                 self.engine.script(file.read_text(encoding="utf-8-sig"))
+            except UnicodeDecodeError:
+                raise ConfigError(f"db.{what}: {file.name} is not UTF-8")
             except AcDbError as error:
                 raise AcDbError(f"{what}: {file.name}: {error}")
 
@@ -412,15 +447,24 @@ class AcDb:
         self.engine.restore()
 
     def prepare(self):
+        # A new container, because logins and roles outlive a dropped database.
+        self.down()
         self.up()
-        self.engine.recreate()
         self.step("migrate")
+        if self.steps["migrate"] and self.engine.tables() == 0:
+            raise AcDbError("migrate succeeded but the AC-DB has no tables; it probably ran against ANOTHER database. "
+                            "Find out which one before running anything again, then correct db.env")
         self.step("seed")
         self.snapshot()
 
     def run(self, command, stdout=None):
+        variables = self.variables()
+        hidden = [name for name, value in os.environ.items() if name not in variables and DATABASE_ADDRESS.search(value)]
+        if hidden:
+            print(f"ac-db: hidden from the command, they hold a database address: {', '.join(sorted(hidden))}", file=sys.stderr)
+        inherited = {name: value for name, value in os.environ.items() if name not in hidden}
         try:
-            return subprocess.run(command, cwd=self.root, env={**os.environ, **self.variables()}, stdout=stdout).returncode
+            return subprocess.run(command, cwd=self.root, env={**inherited, **variables}, stdout=stdout).returncode
         except (FileNotFoundError, PermissionError) as error:
             raise ConfigError(f"cannot run {command[0]}: {error}")
 
@@ -440,7 +484,7 @@ class AcDb:
                 "baseline": self.engine.has_snapshot()}
 
     def down(self):
-        if self.inspect(check_engine=False):
+        if self.inspect(check_settings=False):
             docker("rm", "--force", "--volumes", self.container)
 
 
