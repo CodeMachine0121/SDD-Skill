@@ -225,7 +225,7 @@
     <div class="card main">
       <h3><span class="num">2</span> clarify</h3>
       <p class="cmds">/clarify</p>
-      <p class="desc">寫程式前先達成「意圖共識」,再用具體範例(happy path + 邊界 + 例外)把行為釘死。純業務語言,只講 <em>what</em> 不講 <em>how</em>。</p>
+      <p class="desc">先確認系統現況(已實作 / 有基礎 / 沒有),再針對差距達成「意圖共識」,並用具體範例(happy path + 邊界 + 例外)把行為釘死。純業務語言,只講 <em>what</em> 不講 <em>how</em>。</p>
       <div class="io">
         <div><span class="k">Input</span> 一句功能需求,並在共識迴圈中回答提問、確認範例</div>
         <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/BRIEF.md</code></div>
@@ -245,7 +245,7 @@
     <div class="card main">
       <h3><span class="num">4</span> architecture</h3>
       <p class="cmds">/architecture · /arch</p>
-      <p class="desc">PRD 刻意略過的「how」階段。設計變更範圍、新模組職責(表格),以及讓未來需求便宜可加的接縫(seam),並把每個 scenario 對應到負責元件。</p>
+      <p class="desc">PRD 刻意略過的「how」階段。先比較<strong>最低成本</strong>與 <strong>best practice</strong> 兩種做法的取捨,由你選擇後,再設計變更範圍、新模組職責(表格),以及讓未來需求便宜可加的接縫(seam),並把每個 scenario 對應到負責元件。</p>
       <div class="io">
         <div><span class="k">Input</span> 已完成的 <code>PRD.md</code>(自動讀取 PROJECT/UL-MAP 與 codebase)</div>
         <div><span class="k">Output</span> <code>.sdd/{date}-{feature}/ARCH.md</code></div>
@@ -338,7 +338,7 @@
         <tr>
           <td><code>clarify</code><br><small>/clarify</small></td>
           <td>主線</td>
-          <td>達成意圖共識,用具體範例釘死行為(純業務語言)</td>
+          <td>確認系統現況,達成意圖共識,用具體範例釘死行為(純業務語言)</td>
           <td>功能需求 + 回答提問 / 確認範例</td>
           <td><code>BRIEF.md</code></td>
         </tr>
@@ -352,7 +352,7 @@
         <tr>
           <td><code>architecture</code><br><small>/architecture · /arch</small></td>
           <td>主線</td>
-          <td>設計技術方案:變更範圍、模組職責、可擴充接縫</td>
+          <td>比較最低成本與 best practice,選定後設計技術方案:變更範圍、模組職責、可擴充接縫</td>
           <td>已完成的 <code>PRD.md</code></td>
           <td><code>ARCH.md</code></td>
         </tr>

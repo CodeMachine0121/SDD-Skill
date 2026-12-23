@@ -22,9 +22,9 @@ Every stage reads and writes plain files under `.sdd/`. After `pr-prep`, your ex
 | Skill | Trigger | What it does | Output |
 |---|---|---|---|
 | `ubiquitous-language-mapping` | `/ul-init`, `/ul-update` | Domain glossary bridging business terms, code names and UI labels; every other skill speaks its vocabulary | `.sdd/UL-MAP.md` |
-| `clarify` | `/clarify` | Reaches intent consensus, then pins behavior with examples (happy path, boundaries, exceptions) in business language only | `BRIEF.md` |
+| `clarify` | `/clarify` | Checks what the system already does, reaches intent consensus on the gap, then pins behavior with examples (happy path, boundaries, exceptions) in business language only | `BRIEF.md` |
 | `prd` | `/prd`, `/prd project` | Feature: business-language PRD with Gherkin acceptance criteria. Project: vision, tech stack, conventions | `PRD.md`, `.sdd/PROJECT.md` |
-| `architecture` | `/architecture`, `/arch` | Change scope, new modules and responsibilities, extension seams; maps every scenario to a component | `ARCH.md` |
+| `architecture` | `/architecture`, `/arch` | Compares lowest-cost and best-practice approaches for you to choose; then change scope, new modules and responsibilities, extension seams; maps every scenario to a component | `ARCH.md` |
 | `implement` | `/implement [code-first\|tdd]` | Builds the feature. Code-first (default) or TDD; both pin expected outcomes from the PRD first and end green at 100% coverage of changed code | code, tests, commits |
 | `improve-codebase` | `/improve-codebase` | Consolidates scattered logic into deep modules with interface tests | refactored modules |
 | `contract` | `/contract` | Spec gate: derives each clause's expected outcome from the PRD, then judges test and code against it independently | `CONTRACT.md` |
