@@ -73,8 +73,8 @@ Take at most **5** old folders per run, explicit statements first. Report how ma
 Skip this step for retired features: their whole folder is deleted. If part of the behavior is
 still in the code, the feature is not retired; list what remains and leave the folder.
 
-For each pair, list every scenario, business rule, edge case, non-functional requirement and
-out-of-scope item of the old `PRD.md` (or every requirement and example of its `BRIEF.md`), and every decision in its `ARCH.md` that still explains existing code:
+For each pair, list every scenario, business rule, edge case, interaction rule, non-functional
+requirement, dependency, risk and out-of-scope item of the old `PRD.md` (or every requirement and example of its `BRIEF.md`), and every decision in its `ARCH.md` that still explains existing code:
 
 | Verdict | Evidence needed | What happens |
 |---|---|---|
@@ -124,7 +124,8 @@ redirecting it. For a replaced spec, do all of them:
    - **Changes to Earlier Behavior** — one row per replaced rule: previous, now, why.
    - **Section 3** — add each scenario carried over, word for word, under its user story, with
      `Carried over, unchanged` below the story heading. Business rules and edge cases go to
-     Section 4, non-functional requirements to Section 6, out-of-scope items to Section 1. Never
+     Section 4, interaction rules to Section 5, non-functional requirements to Section 6,
+     dependencies and risks to Section 7, out-of-scope items to Section 1. Never
      reword a rule while moving it.
    No `PRD.md` in the newer folder → do the same in `BRIEF.md`.
 2. **Newer `ARCH.md`:** add the decisions that still explain existing code, and map the
