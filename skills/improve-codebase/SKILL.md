@@ -60,6 +60,12 @@ Run all existing tests. Stop and report if any fail. A feature's acceptance test
 
 ---
 
+## Phase 5 — Commit
+
+When all tests pass, commit per the [`commit`](../commit/SKILL.md) skill: one `refactor` commit per deepened module, with its interface tests. The next stages judge commits, not a dirty tree.
+
+---
+
 ## Done
 
 Report: "Improve complete. N modules deepened, M tests added."

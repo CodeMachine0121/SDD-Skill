@@ -89,10 +89,12 @@ Present the table. Wait for **"Confirm"** or **"Go"**. The expected outcomes are
 
 1. **Database.** The project already has a throw-away one (compose file, Testcontainers,
    a CI service) → use it. Otherwise, if the feature stores data, use the AC-DB script:
-   see [references/ac-db.md](references/ac-db.md). It needs Docker; ask before adding it.
+   see [references/ac-db.md](references/ac-db.md). It needs Docker; ask before adding it. Before
+   the first `prepare`, confirm with the developer which database the migration command targets.
 2. **Data, in two layers.** *Shared seed*: reference data every scenario needs, part of the
    baseline. *Scenario data*: created by each test from its own `Given`, through the public
-   interface when possible. Restore the baseline before each test, so order never matters.
+   interface when possible. Restore the baseline before each test, so order never matters, and run
+   tests that share a database one at a time.
    Use invented data, never copies of real records.
 3. **Settings.** Record paths and commands in `.sdd/ac.json`
    ([example](references/ac-config.example.json)). Tests read addresses and credentials from
@@ -141,14 +143,14 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 2. Run the project's default tests: still green, acceptance tests not included.
 3. Show the user the result, then commit tests, data and settings per
    [`commit`](../commit/SKILL.md), as one `test` commit. Record its hash in `AC-PLAN.md` as
-   **Prepared at**.
+   **Prepared at**, and commit that update too if the project tracks `.sdd/`.
 
 ---
 
 ## VERIFY
 
 1. Read `AC-PLAN.md` and `.sdd/ac.json`. No plan → stop: "Run `/ac-prep` first."
-   Uncommitted changes → stop: the result must describe a commit.
+   Uncommitted changes outside `.sdd/` → stop: "Run `/commit` first"; the result must describe a commit.
 2. **Check the tests were not bent.** `git diff <Prepared at>..HEAD -- <test and data paths>`.
    Skip changes the plan already lists as approved. Any other changed expected outcome, removed
    or skipped test → report it and stop until the user decides. Mechanical changes (a moved file, a renamed label) → list them and continue.
