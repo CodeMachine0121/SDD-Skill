@@ -7,6 +7,8 @@ Present the brief outline for confirmation using this structure:
 
 Goal: <one sentence>
 
+Current state: <Foundation exists | Nothing found> — <what exists today and the gap, in business language>
+
 Requirements:
 - <requirement>
 - <requirement>
