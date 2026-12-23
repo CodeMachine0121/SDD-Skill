@@ -23,12 +23,20 @@ description: >
 When the user presents a request, **investigate before asking anything**. Do **not** open any editor tool — this step is read-only.
 
 1. **Scan the codebase** for code relevant to the request: search for related modules, entities, functions, and existing patterns. Note how similar things are already done.
-2. **Read sibling feature docs.** List `.sdd/` and read related `BRIEF.md` / `PRD.md` files in other feature folders, plus `.sdd/PROJECT.md` and `.sdd/UL-MAP.md` if they exist. Reuse decisions, conventions, and vocabulary already established there instead of re-asking.
+2. **Search past feature docs; do not read them all.** Look up the request's terms in `.sdd/UL-MAP.md`, then search the other feature folders' `BRIEF.md` / `PRD.md` for those terms. Read only the matching sections of the few most relevant features (about 3), newest first. Also read `.sdd/PROJECT.md` if it exists.
+   - Two documents disagree → the newer one holds. A document and the code disagree → the code shows what the system does *today*; the document only explains why it was built that way. Tell the user about the mismatch.
+   - Otherwise reuse decisions, conventions, and vocabulary already established there instead of re-asking.
 3. **Write down** your understanding of the goal in plain language, and an explicit list of what you now know from investigation vs. what is still genuinely unknown.
-4. **Size the change with Jev (optional).** Run
+4. **Conclude what already exists.** Give one verdict on the request, backed by what you found:
+   - **Already implemented** — the system does this today. Tell the user how it works now and ask whether a gap remains. No gap → stop here; no brief is written. A gap → treat it as *Foundation exists* and clarify only the gap.
+   - **Foundation exists** — related behavior exists but does not fully cover the request. State what it does today and the gap; the rest of this skill clarifies the gap, not what already works.
+   - **Nothing found** — state where you looked and continue as usual.
+
+   The verdict describes *what exists*, not *how to build on it*. Do not propose or compare implementation approaches here; that belongs to `/architecture`. When talking to the user you may cite `file:line` as evidence, but the brief records the verdict in business language only.
+5. **Size the change with Jev (optional).** Run
    `python3 <this skill's base directory>/scripts/jev_size.py --goal "<your goal statement>" --findings "<what investigation found: existing places it touches, what is new>"`.
    - `{"available":false,...}` → say nothing about sizing and continue as usual.
-   - Otherwise present Jev's recommendation in one line, e.g. *"Jev sizes this as medium (0.88). Recommended stages: clarify → prd → architecture → implement (code-first) → contract."* The user decides; record the chosen stages under **Context / Background** in the brief.
+   - Otherwise present Jev's recommendation in one line, e.g. *"Jev sizes this as medium (0.88). Recommended stages: clarify → prd → architecture → ac-prep → implement (code-first) → ac-prep verify → contract."* The user decides; record the chosen stages under **Context / Background** in the brief.
 
 ---
 
@@ -36,7 +44,7 @@ When the user presents a request, **investigate before asking anything**. Do **n
 
 After investigating, decide whether questions are actually necessary:
 
-- If the codebase and existing docs already answer everything and the intent is unambiguous → **skip to Step 3** and state that no clarification was needed.
+- If the codebase and existing docs already answer everything and the intent is unambiguous → **skip to Step 3**, stating the Step 1 verdict and that no clarification was needed.
 - Otherwise, ask **only** about what investigation could not resolve. Never ask about something you could have learned from the code or sibling docs.
 
 Identify anything that is still ambiguous, under-specified, or potentially risky. Present using the exact structure in [references/clarification-format.md](references/clarification-format.md).
@@ -95,6 +103,8 @@ Only after receiving **"Confirm"** or **"Go"**:
 | No source edits | `Edit`, `Write`, `Bash` on source files are permanently blocked |
 | Only output | The sole file written is `BRIEF.md` inside the feature folder |
 | Business language only | The brief contains zero technical terms — no code identifiers, APIs, data stores, frameworks, status codes, or implementation detail; only domain/business language |
+| Existing behavior first | Every request gets a verdict — already implemented, foundation exists, or nothing found — with evidence, before any question is asked |
+| No solution design | Never propose or compare implementation approaches; that is `/architecture`'s job |
 | Examples before prose | Intent must be pinned with concrete examples (happy path + every boundary + every exception) before the proposal; an un-exampled rule is not agreed |
 | Data minimality | Every example carries only the data that affects the behavior being expressed — never a full entity dump |
 | Re-loop on new info | Any new variable from the user resets to Step 2 |

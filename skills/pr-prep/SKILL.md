@@ -42,10 +42,14 @@ platform's pull-request or merge-request form.
 5. **Contract.** Read `CONTRACT.md`. Missing → warn and continue; the Testing section will
    say conformance was not audited. Any 🔴 violation, ❌ gap or 🟠 mis-asserted clause →
    stop and list them; a pull request should not ship a known spec failure.
-6. Read `.sdd/REVIEW.md` (Sensitive paths, Ignore paths, Risk thresholds), `PRD.md`, and
+6. **Acceptance tests.** Read `AC-PLAN.md`. Missing → warn and continue; Testing says no
+   end-to-end tests were run. `Last verify` is not `PASS`, or commits other than `.sdd/`
+   changes follow the verified one (review fixes, for example) → stop: "Run
+   `/ac-prep verify`."
+7. Read `.sdd/REVIEW.md` (Sensitive paths, Ignore paths, Risk thresholds), `PRD.md`, and
    `.sdd/PROJECT.md` (test and build commands, conventions).
 
-The user may override any stop in steps 4–5 explicitly. Record the override in the
+The user may override any stop in steps 4–6 explicitly. Record the override in the
 description's Risk section so reviewers see it.
 
 ---
@@ -107,7 +111,7 @@ Fill each section from its source; never from memory:
 | Risk | Step 2: level, every rule that fired, owners required, any override |
 | Summary | `PRD.md` goal and scenarios, in business language — what users can now do |
 | Changes | `git diff --stat`, grouped by module in `UL-MAP.md` vocabulary |
-| Testing | Commands from `PROJECT.md` (or the project's instruction files) and their result **run now** on `HEAD`; conformance totals from `CONTRACT.md`; review rounds and findings from `REVIEW-REPORT.md` |
+| Testing | Commands from `PROJECT.md` (or the project's instruction files) and their result **run now** on `HEAD`; acceptance results from `AC-PLAN.md`; conformance totals from `CONTRACT.md`; review rounds and findings from `REVIEW-REPORT.md` |
 | How to revert | See below |
 | Where to look first | Step 3 |
 | Known issues | `Pre-existing` findings and `Nit`s left open, so nobody rediscovers them |
@@ -148,7 +152,7 @@ Show the user the draft and the risk reasons. Then:
 PR prepared for "<feature>" — risk: <High | Medium | Low>
   Fired: <rule> (<files>) · <rule> (<files>)
   Owners required: <owners or "none found">  <warning if a sensitive path has no owner>
-Testing (run now on <short sha>): <passed>/<total> · contract <X>/<N> conform · review PASS in round <k>
+Testing (run now on <short sha>): <passed>/<total> · acceptance <P>/<E> · contract <X>/<N> conform · review PASS in round <k>
 Look first: <file:range> — <why> · <file:range> — <why>
 Revert: <one line>
 Draft: .sdd/<feature>/PR.md
@@ -158,8 +162,8 @@ Draft: .sdd/<feature>/PR.md
 
 ## Rules
 
-- **Gate on review and contract.** No `PASS` review for the current `HEAD`, or a known spec
-  failure in `CONTRACT.md`, means no description — unless the user overrides, and the
+- **Gate on review, contract and acceptance tests.** No `PASS` review for the current `HEAD`,
+  a known spec failure in `CONTRACT.md`, or an `AC-PLAN.md` not verified as `PASS`, means no description — unless the user overrides, and the
   override is printed in Risk.
 - **Facts from sources.** Every statement in the description traces to git, a test run
   done now, or an `.sdd/` document. Nothing from recollection.

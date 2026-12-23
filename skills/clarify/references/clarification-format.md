@@ -6,6 +6,9 @@ Present open questions using this exact structure:
 **[Current Understanding]**
 <one-paragraph summary of what you think the user wants>
 
+**[Current State]** <Already implemented | Foundation exists | Nothing found>
+<what the system does today and the gap to the request, with file:line evidence; for "Nothing found", where you looked>
+
 **[From Investigation]**
 - <what the codebase / sibling docs already established — patterns, conventions, prior decisions>
 

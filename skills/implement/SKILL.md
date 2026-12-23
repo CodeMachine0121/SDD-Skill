@@ -45,10 +45,11 @@ criteria) and **`ARCH.md`** (how it is structured).
 1. Locate the feature folder `.sdd/{yyyy-MM-dd}-{feature-slug}/`. None → stop ("Run `/prd` first"). Multiple candidates → ask which feature. Then read:
    - **`PRD.md`** — the Section 3 acceptance-criteria scenarios (Gherkin) are the behavior contract.
    - **`ARCH.md`** — the change scope and the new/modified classes and modules with their responsibilities. Implement to this design; do not invent a different structure. Missing → warn ("Run `/architecture` first for a design to follow") and continue only if the user insists.
-2. Find `.sdd/UL-MAP.md` (fallback: root, `docs/`). Missing → warn, continue. Use its vocabulary for names.
+2. Find `.sdd/UL-MAP.md` (fallback: root, `docs/`). Missing → warn, continue. Search it for this feature's terms and use its vocabulary for names.
 3. **Load the [`commit`](../commit/SKILL.md) skill** — it owns the commit convention for this workflow (English Conventional Commits, one commit per unit of work, no SDD identifiers). Follow it for every commit made in this run, in either mode.
 4. **Load the project's conventions.** This workflow is language-agnostic: it never prescribes a language, test framework, refactoring style, or storage. Those come from the project — `CLAUDE.md` (root and nested), `.claude/rules/`, `AGENTS.md`, configured linters, and the existing code and tests. Read them now and follow them for every test and refactor in this run.
-5. **Detect the test runner and the coverage tool** from those conventions, then from the project's build files, scripts, and CI config. Code-first mode needs coverage; if the project has none, say so now — the gate degrades to a manual diff audit and you must not claim a percentage.
+5. **Leave the acceptance tests alone.** If the feature has an `AC-PLAN.md`, its end-to-end tests are red until the feature is complete. Do not run them, do not wait for them, and never edit, skip or delete them or their data. "Full suite" in this skill means the project's default test run, which excludes them; `/ac-prep verify` runs them later. If one looks wrong, tell the user.
+6. **Detect the test runner and the coverage tool** from those conventions, then from the project's build files, scripts, and CI config. Code-first mode needs coverage; if the project has none, say so now — the gate degrades to a manual diff audit and you must not claim a percentage.
 
 ---
 
@@ -128,3 +129,5 @@ Run the full suite. Report the mode used, then:
 
 - **TDD** — "TDD complete. N done, M blocked. All tests passing."
 - **Code-first** — "Code-first complete. N cases covered, M mutations falsified, coverage X% of changed lines (tool: …). All tests passing." Uncovered lines, surviving mutants, and cases bailed out to TDD are listed explicitly. Never round X up, and never state it at all if no coverage tool ran.
+
+Next: `/improve-codebase`, then `/ac-prep verify` when the feature has an `AC-PLAN.md`, then `/contract`. Do not claim the acceptance tests pass; this stage did not run them.

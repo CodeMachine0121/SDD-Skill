@@ -62,8 +62,8 @@ repository root and paste:
 
 Replace `skills/review/SKILL.md` with the path where this skill actually lives in the
 project (for an installed plugin, its install path). In the new session, read only the
-inputs listed in Step 2. Do not read `BRIEF.md`, `PRD.md`, `TEST-PLAN.md`, `CONTRACT.md`
-or any chat export: they carry the author's framing, and `/contract` has already judged
+inputs listed in Step 2. Do not read `BRIEF.md`, `PRD.md`, `AC-PLAN.md`, `TEST-PLAN.md`,
+`CONTRACT.md` or any chat export: they carry the author's framing, and `/contract` has already judged
 the code against them.
 
 > Exception: `/review init` (Step 1 only) may run in any session.
@@ -287,7 +287,7 @@ Report: .sdd/<feature>/REVIEW-REPORT.md
 
 - **Fresh context or no review.** Never review a diff this conversation helped write.
 - **Inputs are the diff, ARCH.md, REVIEW.md, the scan output and the code itself.** Never the PRD, the
-  brief, the test plan, the contract matrix or the authoring conversation.
+  brief, the acceptance or test plan, the contract matrix or the authoring conversation.
 - **Evidence or silence.** Every finding has `file:line` and a concrete failing scenario,
   and survived an attempt to refute it.
 - **`REVIEW.md` is the policy.** Apply its Fail conditions, skip its Do-not-report items,

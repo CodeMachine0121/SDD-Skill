@@ -13,7 +13,22 @@
 
 ---
 
-## 2. Change Scope
+## 2. Approach Decision
+
+| | Lowest cost | Best practice |
+| :--- | :--- | :--- |
+| **Approach** | [how it builds on what exists] | [the clean structure] |
+| **Touches** | [places modified / added] | [places modified / added] |
+| **Costs** | [debt left, and the signal it has come due] | [extra change, and risk to existing behavior] |
+
+- **Chosen:** [Lowest cost / Best practice / Other] — [why].
+- **Not chosen because:** [reason, so the decision is not reopened without new information].
+
+> If both lead to the same design, replace the table with one line saying so.
+
+---
+
+## 3. Change Scope
 
 What this feature touches, adds, and deliberately leaves alone. Keep the blast radius small and justified.
 
@@ -25,7 +40,7 @@ What this feature touches, adds, and deliberately leaves alone. Keep the blast r
 
 ---
 
-## 3. New Classes / Modules
+## 4. New Classes / Modules
 
 Each new unit and the single responsibility it exists for. If two rows share one reason to change, merge them.
 
@@ -39,7 +54,7 @@ Each new unit and the single responsibility it exists for. If two rows share one
 
 ---
 
-## 4. Modified Components
+## 5. Modified Components
 
 Existing units this feature changes, and how.
 
@@ -49,7 +64,7 @@ Existing units this feature changes, and how.
 
 ---
 
-## 5. Component Relationships
+## 6. Component Relationships
 
 ```mermaid
 flowchart TD
@@ -60,7 +75,18 @@ flowchart TD
 
 ---
 
-## 6. Extensibility & Handoff Notes
+## 7. External Interface
+
+What a user or client sees from outside. `/ac-prep` writes black-box tests from this table before the code exists, so be exact.
+
+| Scenario | Entry point | Input | Visible outcome |
+| :--- | :--- | :--- | :--- |
+| [Scenario: happy path] | [route and method / screen / message] | [fields that matter] | [status and body / visible text and its role or label] |
+| [Scenario: exception] | [same] | [...] | [exact rejection] |
+
+---
+
+## 8. Extensibility & Handoff Notes
 
 Written for the engineer who picks this up next and has to add the *next* requirement.
 
@@ -73,7 +99,7 @@ Written for the engineer who picks this up next and has to add the *next* requir
 
 ---
 
-## 7. Traceability
+## 9. Traceability
 
 Every PRD acceptance-criteria scenario maps to the component(s) that fulfill it.
 
@@ -85,7 +111,7 @@ Every PRD acceptance-criteria scenario maps to the component(s) that fulfill it.
 
 ---
 
-## 8. Risks & Open Decisions
+## 10. Risks & Open Decisions
 
 - **Risks / trade-offs:** [where this design accepts a cost, and why it's acceptable].
 - **Open decisions (for implementation):** [anything left `TBD` that `/implement` must resolve].

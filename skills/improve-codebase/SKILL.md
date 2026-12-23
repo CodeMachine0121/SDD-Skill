@@ -56,7 +56,13 @@ Once the module boundary is clear:
 2. **Validate from outside** — treat the module as a grey box: verify inputs and outputs, not internal steps.
 3. Humans review the interface design and test results; they do not need to audit internal implementation line-by-line.
 
-Run all existing tests. Stop and report if any fail.
+Run all existing tests. Stop and report if any fail. A feature's acceptance tests (listed in its `AC-PLAN.md`) are not part of this run and must not be edited; `/ac-prep verify` runs them next.
+
+---
+
+## Phase 5 — Commit
+
+When all tests pass, commit per the [`commit`](../commit/SKILL.md) skill: one `refactor` commit per deepened module, with its interface tests. The next stages judge commits, not a dirty tree.
 
 ---
 

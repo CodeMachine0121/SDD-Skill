@@ -8,6 +8,15 @@ Write `.sdd/{yyyy-MM-dd}-{feature-slug}/BRIEF.md` using this template:
 ## Goal
 <one-paragraph summary>
 
+## Current State
+**<Foundation exists | Nothing found>** — <what the business can already do today, and the gap this feature closes; business language only>
+
+## Changes to Earlier Behavior
+<omit this section when nothing agreed earlier changes>
+| Earlier feature | Previously | Now | Why |
+|---|---|---|---|
+| <feature folder> | <the earlier rule> | <the new rule> | <reason> |
+
 ## Requirements
 - <requirement>
 
