@@ -23,7 +23,9 @@ description: >
 When the user presents a request, **investigate before asking anything**. Do **not** open any editor tool — this step is read-only.
 
 1. **Scan the codebase** for code relevant to the request: search for related modules, entities, functions, and existing patterns. Note how similar things are already done.
-2. **Read sibling feature docs.** List `.sdd/` and read related `BRIEF.md` / `PRD.md` files in other feature folders, plus `.sdd/PROJECT.md` and `.sdd/UL-MAP.md` if they exist. Reuse decisions, conventions, and vocabulary already established there instead of re-asking.
+2. **Search past feature docs; do not read them all.** Look up the request's terms in `.sdd/UL-MAP.md`, then search the other feature folders' `BRIEF.md` / `PRD.md` for those terms. Read only the matching sections of the few most relevant features (about 3), newest first. Also read `.sdd/PROJECT.md` if it exists.
+   - Two documents disagree → the newer one holds. A document and the code disagree → the code shows what the system does *today*; the document only explains why it was built that way. Tell the user about the mismatch.
+   - Otherwise reuse decisions, conventions, and vocabulary already established there instead of re-asking.
 3. **Write down** your understanding of the goal in plain language, and an explicit list of what you now know from investigation vs. what is still genuinely unknown.
 4. **Conclude what already exists.** Give one verdict on the request, backed by what you found:
    - **Already implemented** — the system does this today. Tell the user how it works now and ask whether a gap remains. No gap → stop here; no brief is written. A gap → treat it as *Foundation exists* and clarify only the gap.

@@ -29,9 +29,9 @@ Do **not** open any editor tool — this step is read-only.
 1. **Locate the PRD.** Read `.sdd/{yyyy-MM-dd}-{feature-slug}/PRD.md`.
    **If not found** → stop and tell the user: *"No PRD found. Run `/prd` first — architecture designs against the PRD's acceptance criteria."*
 2. **Read the PRD's acceptance criteria** (the Gherkin scenarios) as the design contract. Every scenario must be answerable by some component in your design; note them as the traceability targets.
-3. **Read project context** if present: `.sdd/PROJECT.md` (tech stack, architecture principles, conventions) and `.sdd/UL-MAP.md` (domain vocabulary — reuse these names for classes and modules).
+3. **Read project context** if present: `.sdd/PROJECT.md` (tech stack, architecture principles, conventions) and `.sdd/UL-MAP.md` (domain vocabulary — search it for this feature's terms and reuse those names for classes and modules).
 4. **Scan the codebase.** Map the existing structure the feature will touch: current layers/modules, entities, services, and the patterns already in use. The design must fit the grain of what exists, not invent a parallel style. If a `BRIEF.md` exists, start from its **Current State** and locate the code behind it.
-5. **Read sibling `ARCH.md`** files in other `.sdd/` feature folders for patterns and decisions already established — reuse them instead of re-deciding.
+5. **Search past `ARCH.md` files; do not read them all.** Search the other feature folders for the components this feature touches and read only the matching sections of the few most relevant ones (about 3), newest first. Reuse decisions that still hold instead of re-deciding. When two disagree, the newer one holds; when a document and the code disagree, the code shows today's structure.
 
 ---
 

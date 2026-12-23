@@ -9,6 +9,8 @@ Goal: <one sentence>
 
 Current state: <Foundation exists | Nothing found> — <what exists today and the gap, in business language>
 
+Changes to earlier behavior: <earlier feature: previously → now, or none>
+
 Requirements:
 - <requirement>
 - <requirement>

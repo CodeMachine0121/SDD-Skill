@@ -13,6 +13,14 @@
 - **Expected Outcome:** What measurable change (KPI or concrete result) do we expect after delivery?
 - **Out of Scope:** What does this release explicitly NOT include? (Prevents scope creep.)
 
+### Changes to Earlier Behavior
+
+Omit when this feature changes nothing agreed earlier.
+
+| Earlier feature | Previously | Now | Why |
+| :--- | :--- | :--- | :--- |
+| [feature folder, user story] | [the earlier rule] | [the new rule] | [reason] |
+
 ---
 
 ## 2. User Personas

@@ -45,7 +45,7 @@ signal, but the verdict comes from the oracle comparison, never from pass/fail.
    - Neither found → stop: "No contract found. Run `/prd` (or `/clarify`) first."
    - Multiple feature folders → ask user which one.
 2. Read **`ARCH.md`** in the same folder if present. Its Traceability table (PRD scenario → fulfilling component) is a map, not a contract: use it in Phase 3 to jump to the code that should satisfy each clause. A scenario with no ARCH mapping, or a mapped component that does not exist in the code, is a strong gap signal.
-3. Find `.sdd/UL-MAP.md` (fallback: root, `docs/`). Missing → warn, continue (clause/code matching will be weaker without the glossary).
+3. Find `.sdd/UL-MAP.md` (fallback: root, `docs/`). Missing → warn, continue (clause/code matching will be weaker without the glossary). Search it for the terms in the clauses; do not load a large map whole.
 4. Confirm the implementation location with the user if it is not obvious from the repo layout.
 
 ---

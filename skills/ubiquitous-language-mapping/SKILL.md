@@ -27,7 +27,7 @@ description: >
 
 ## UPDATE
 
-1. Read the existing map file at `.sdd/UL-MAP.md` (project root).
+1. Open the existing map at `.sdd/UL-MAP.md` (project root). When it is large, read its headings and search for the terms being changed, including synonyms, instead of loading it whole.
 2. Apply the requested change — add / refine / resolve / deprecate.
 3. Rules:
    - Never delete a row — set status `To Be Deleted` instead.

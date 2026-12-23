@@ -56,7 +56,7 @@ Example:
    - Top-level folder structure (`ls` one level deep) → infer architectural style
    - `CLAUDE.md` / `README.md` → extract stated conventions, constraints, or principles
 
-5. **Read sibling feature docs.** List `.sdd/` and read the `BRIEF.md` / `PRD.md` files in existing feature folders. Mine them for recurring conventions, constraints, vocabulary, and implied vision/scope — these often answer project-level questions without asking the user.
+5. **Read sibling feature docs.** List `.sdd/` and read the Goal / Background sections of the most recent features (about 10), not every file. Mine them for recurring conventions, constraints, vocabulary, and implied vision/scope — these often answer project-level questions without asking the user.
 
 6. Check if `.sdd/PROJECT.md` already exists.
    - **If found** → read it. This is **UPDATE mode**: preserve existing content, only fill gaps or refresh stale sections.
@@ -104,7 +104,7 @@ Skip any section already fully populated from analysis.
    Also read `.sdd/PROJECT.md` if it exists — use it to anchor answers (tech stack, conventions, constraints) without re-asking the user about project-level context.
 2. **If not found** → stop. Tell the user:
    > "No UL-MAP.md found. Please run the `ubiquitous-language-mapping` skill to initialize a Ubiquitous Language Map first."
-3. **If found** → read it. Extract:
+3. **If found** → read its header, then search it for the terms this feature uses; do not load a large map whole. Extract the matching:
    - Domain terms (Section 1 — Nouns & Concepts)
    - Business actions (Section 2 — Actions & Processes)
    - Project name and bounded context (header)
@@ -115,7 +115,7 @@ Skip any section already fully populated from analysis.
 
 5. **Investigate the codebase.** Before interviewing, search for code relevant to this feature: existing entities, services, endpoints, and patterns that the feature will touch or resemble. Note conventions and prior implementation decisions you can reuse instead of asking about.
 
-6. **Read sibling feature docs.** List `.sdd/` and read `BRIEF.md` / `PRD.md` in other feature folders that overlap with this one. Reuse their established requirements, decisions, and vocabulary rather than re-deriving them.
+6. **Search past feature docs; do not read them all.** Search other feature folders' `BRIEF.md` / `PRD.md` for this feature's terms and read only the matching sections of the few most relevant ones (about 3), newest first. When two disagree, the newer one holds; when a document and the code disagree, the code shows today's behavior. If this feature changes a rule an earlier one established, record it under **Changes to Earlier Behavior** in the PRD: previously, now, why. Otherwise reuse their established requirements, decisions, and vocabulary rather than re-deriving them.
 
 7. **Build a pre-flight context summary.** Map what each interview section below can already be answered from the brief, codebase, and sibling docs vs. what is still a genuine gap. Tell the user which sections are already covered, then only ask about the gaps.
 
@@ -152,7 +152,7 @@ Work through the table below in order, **skipping sections already resolved by i
 
 After the interview is complete:
 
-1. Identify new terms, actions, or enum values surfaced during the interview.
+1. Identify new terms, actions, or enum values surfaced during the interview. Search the map for each before adding it.
 2. Apply `UPDATE` mode from the `ubiquitous-language-mapping` skill:
    - Add new rows; never delete existing rows.
    - Mark new entries with status `Archeology` unless the user confirmed the business meaning during the interview (then use `Confirmed`).

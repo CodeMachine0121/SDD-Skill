@@ -48,7 +48,8 @@ code exists go red, and must be green once the feature is built.
 ### Step 1 — Read
 
 1. The feature folder's `PRD.md`. Missing → stop: "Run `/prd` first."
-2. `BRIEF.md`, for the original examples and their data, and `.sdd/UL-MAP.md`.
+2. `BRIEF.md`, for the original examples and their data. Search `.sdd/UL-MAP.md` for
+   this feature's terms.
 3. `ARCH.md`, section **External Interface**: routes, inputs, visible responses, screens.
    Missing (a small change that skipped `/architecture`) → use the interface that exists
    today; ask the user about anything new. Never guess a route or a label.
