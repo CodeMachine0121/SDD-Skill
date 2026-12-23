@@ -37,7 +37,7 @@ Every stage reads and writes plain files under `.sdd/`. After `pr-prep`, your ex
 | `pr-prep` | `/pr-prep` | Grades risk (Low/Medium/High) and drafts the PR from verified sources | `PR.md` |
 | `sdd-gc` | `/sdd-gc [specs\|review]` | On demand, outside the workflow: carries what is still valid from replaced specs into the newer one, deletes the old folder, deletes specs of features that no longer exist, and prunes review rules. Confirms first | updated `.sdd/` |
 
-Only `implement` and `improve-codebase` edit production code; `ac-prep` writes tests and test data. All skills are language- and tool-agnostic: the language, test framework and commands come from your project.
+Only `implement` and `improve-codebase` edit production code; `ac-prep` writes tests and test data, and may point the project at its throw-away database with a temporary, uncommitted change the developer agrees to. All skills are language- and tool-agnostic: the language, test framework and commands come from your project.
 
 ---
 

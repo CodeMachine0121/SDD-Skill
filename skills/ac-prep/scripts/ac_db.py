@@ -39,7 +39,8 @@ Safety
   127.0.0.1. The script's own statements and "sql" steps run inside the container.
   A "run" step is the project's own command and connects wherever its settings say: confirm
   which variable it reads before the first `prepare`. The script refuses a "run" step
-  without "env" (unless connect_by is "file"), hides inherited variables that hold a database address, and fails when
+  without "env" (unless connect_by is "file"), hides inherited variables
+  that hold a common form of database address, and fails when
   the AC-DB has no tables after `migrate`. The last check notices a wrong target only
   afterwards; it does not prevent one.
   Use one checkout for one run at a time: commands here do not lock each other out.
@@ -513,6 +514,8 @@ def load_config(root, path):
         raise ConfigError(f"{file} not found; /ac-prep writes it")
     except json.JSONDecodeError as error:
         raise ConfigError(f"{file} is not valid JSON: {error}")
+    except UnicodeDecodeError:
+        raise ConfigError(f"{file} is not UTF-8")
     if not isinstance(config, dict) or not isinstance(config.get("db"), dict):
         raise ConfigError(f'{file} has no "db" section')
     return config["db"]

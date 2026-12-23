@@ -56,8 +56,10 @@ code exists go red, and must be green once the feature is built.
 3. `ARCH.md`, section **External Interface**: routes, inputs, visible responses, screens.
    Missing (a small change that skipped `/architecture`) → use the interface that exists
    today; ask the user about anything new. Never guess a route or a label.
-4. `.sdd/ac.json` and existing `AC-PLAN.md` files. An `AC-PLAN.md` for this feature →
-   ask whether to continue or start over.
+4. `.sdd/ac.json` and existing `AC-PLAN.md` files. Any of them still notes a *Temporary
+   connection change* → an earlier run was interrupted; undo it with the developer first
+   ([ac-db.md](references/ac-db.md)). Then, an `AC-PLAN.md` for this feature → ask whether to
+   continue or start over.
 
 ### Step 2 — Agree where the tests live
 
@@ -142,7 +144,7 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 
 ### Step 7 — Record and commit
 
-1. Fill in the first-run results in `AC-PLAN.md`. Stop the application, remove the
+1. Before any commit: fill in the first-run results in `AC-PLAN.md`. Stop the application, remove the
    database this stage created, and undo any temporary connection change.
 2. Run the project's default tests: still green, acceptance tests not included.
 3. Show the user the result, then commit tests, data and settings per
@@ -154,13 +156,15 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 ## VERIFY
 
 1. Read `AC-PLAN.md` and `.sdd/ac.json`. No plan → stop: "Run `/ac-prep` first."
-   A *Temporary connection change* left by an interrupted run → undo it first, with the developer.
+   A *Temporary connection change* noted in any `AC-PLAN.md` → undo it first, with the developer.
    Uncommitted changes outside `.sdd/` → stop: "Run `/commit` first"; the result must describe a commit.
 2. **Check the tests were not bent.** `git diff <Prepared at>..HEAD -- <test and data paths>`.
    Skip changes the plan already lists as approved. Any other changed expected outcome, removed
    or skipped test → report it and stop until the user decides. Mechanical changes (a moved file, a renamed label) → list them and continue.
 3. Prepare the database from scratch, start the application against it, confirm it uses it,
-   and run **all** acceptance tests of this feature.
+   and run **all** acceptance tests of this feature. Then stop the application and undo
+   any temporary connection change, also when tests failed, before anything is edited or
+   committed. A later re-run repeats this whole step.
 4. For each failure, find out why it is red before changing anything, then say where it belongs.
    Never fix production code here:
 
@@ -180,9 +184,10 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
    A test that fails and then passes on a re-run is `flaky`, not green: find the cause.
 5. **All green** → ask the user whether to include the tests in the default run and CI. CI has
    no AC-DB script: there the project supplies its own database and sets the same environment
-   variables. If yes, remove the marker, run the default tests, and commit.
-6. Record the result and the verified commit in `AC-PLAN.md`. Stop the application, remove
-   the database this stage created and undo any temporary connection change, also when tests failed.
+   variables. If yes, remove the marker, run the default tests connected to the throw-away
+   database as in step 3, and commit.
+6. Record the result and the verified commit in `AC-PLAN.md`. Remove the database this
+   stage created, also when tests failed. No temporary connection change may be left.
 
 ---
 
