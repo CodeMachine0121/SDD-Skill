@@ -3,7 +3,8 @@ name: sdd-gc
 description: >
   On-demand cleanup of a project's .sdd/ folder; not a workflow stage. Finds feature specs
   that a later feature replaced, carries everything still valid into the newer spec, then
-  deletes the old folder so only the current spec remains. Also prunes .sdd/REVIEW.md rules
+  deletes the old folder so only the current spec remains. Specs of features removed from
+  the product are deleted outright. Also prunes .sdd/REVIEW.md rules
   that a tool already enforces or whose code is gone. Changes nothing before the developer
   confirms. Never edits source code.
   Triggered by: "sdd-gc", "/sdd-gc", "/sdd-gc specs", "/sdd-gc review", "clean up old specs",
@@ -15,7 +16,8 @@ description: >
 Every feature leaves a folder under `.sdd/`. When a later feature changes an earlier rule,
 both specs remain and the next reader cannot tell which one holds. This skill keeps one
 current spec per behavior: **the newer spec takes over what is still valid, and the older one
-is deleted.** Git keeps the history.
+is deleted.** The spec of a feature that no longer exists is simply deleted. Git keeps the
+history.
 
 Run it when the developer asks, never as part of another stage.
 
@@ -30,13 +32,15 @@ Run it when the developer asks, never as part of another stage.
 ## Core rules
 
 - **Carry over before deleting.** A folder is deleted only when every rule in it is either in
-  the newer spec or listed as replaced or gone, with evidence.
+  the newer spec or listed as replaced or gone, with evidence. A retired feature has nothing
+  to carry over.
 - **Nothing before "Confirm" or "Go".** Show the full plan first.
 - **Only what git can bring back.** Every file in a folder to delete must be committed and
   unmodified. `.sdd/` ignored by git, or files untracked → stop and say so.
 - **Only finished features.** Skip a folder that is still being built: changed on the current
-  branch but not merged, changed on another branch or worktree, or without an implementation.
-  Its spec may still change.
+  branch but not merged, changed on another branch or worktree, or never implemented.
+  Its spec may still change. Unsure whether a feature was never built or was removed → check
+  the git history of its code.
 - **Never edit source code.** Source comments that mention a deleted folder are reported.
 
 ---
@@ -55,10 +59,17 @@ Do not read every document; a long-lived project has megabytes of them.
 4. Sharing a topic is not replacement. A candidate needs a rule in the newer spec that
    contradicts or restates one in the older spec. Two specs that merely build on each other
    both stay.
+5. Look for **retired** features: the entry points and components named in the folder's
+   `ARCH.md` (or its scenarios) are gone from the code, and git history shows they existed.
+   Code that was only renamed or moved is not retired. A feature that is switched off but
+   still in the code is not retired either.
 
 Take at most **5** old folders per run, explicit statements first. Report how many remain.
 
 ### Step 2 — Compare rule by rule
+
+Skip this step for retired features: their whole folder is deleted. If part of the behavior is
+still in the code, the feature is not retired; list what remains and leave the folder.
 
 For each pair, list every scenario, business rule and out-of-scope item of the old `PRD.md`
 (or `BRIEF.md`), and every decision in its `ARCH.md` that still explains existing code:
@@ -90,6 +101,9 @@ developer may prefer to keep the old folder and only remove the replaced rule fr
    Needs your answer: <rule> — <question>
    References to update: <n> documents · in source comments: <n>
 
+Retired, delete outright:
+  .sdd/<folder> — removed in <commit>; nothing of it is left in the code
+
 Kept although related: <folder> — <why>
 Skipped (unfinished):  <folder> — <why>
 Remaining candidates:  <n>
@@ -98,6 +112,9 @@ Type "Confirm" or "Go", or name the numbers to apply.
 ```
 
 ### Step 4 — Apply, one old folder at a time
+
+For a **retired** feature, do only 4, 6 and 7; in 4, remove the reference instead of
+redirecting it. For a replaced spec, do all of them:
 
 1. **Newer `PRD.md`:**
    - **Changes to Earlier Behavior** — one row per replaced rule: previous, now, why.
@@ -149,7 +166,7 @@ separately from specs.
 
 ```
 SDD GC complete.
-  Specs: <n> folders deleted, <n> rules carried over, <n> replaced · <before> → <after> folders
+  Specs: <n> folders deleted, <n> rules carried over, <n> replaced, <n> retired · <before> → <after> folders
   Review rules: <n> moved to tools, <n> removed, <n> merged, <n> corrected
   Source comments still naming a deleted folder: <file:line or none>
   Refresh with /contract: <features whose spec gained scenarios>
