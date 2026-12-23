@@ -41,6 +41,8 @@ Run it when the developer asks, never as part of another stage.
   branch but not merged, changed on another branch or worktree, or never implemented.
   Its spec may still change. Unsure whether a feature was never built or was removed → check
   the git history of its code.
+- **`UL-MAP.md` is the domain dictionary, not a spec.** Never delete it or any of its rows.
+  Only update entries this cleanup made outdated.
 - **Never edit source code.** Source comments that mention a deleted folder are reported.
 
 ---
@@ -100,9 +102,11 @@ developer may prefer to keep the old folder and only remove the replaced rule fr
    Already covered:   <n>
    Needs your answer: <rule> — <question>
    References to update: <n> documents · in source comments: <n>
+   Terms to update:   <term>: <old wording> → <new wording>
 
 Retired, delete outright:
   .sdd/<folder> — removed in <commit>; nothing of it is left in the code
+  Terms no longer used: <term, term, or none>
 
 Kept although related: <folder> — <why>
 Skipped (unfinished):  <folder> — <why>
@@ -113,7 +117,7 @@ Type "Confirm" or "Go", or name the numbers to apply.
 
 ### Step 4 — Apply, one old folder at a time
 
-For a **retired** feature, do only 4, 6 and 7; in 4, remove the reference instead of
+For a **retired** feature, do only 4 and 6–8; in 4, remove the reference instead of
 redirecting it. For a replaced spec, do all of them:
 
 1. **Newer `PRD.md`:**
@@ -129,8 +133,13 @@ redirecting it. For a replaced spec, do all of them:
    newer folder. List source comments for the developer.
 5. **Check:** go through the Step 2 table once more against the files as written. Any
    `still valid` rule missing from the newer spec → do not delete.
-6. Delete the old folder with `git rm -r`.
-7. Commit this one replacement per [`commit`](../commit/SKILL.md), as `docs`, so it can be
+6. **`UL-MAP.md`:** search it for the terms of the replaced rules or the retired feature, and
+   update them with the UPDATE mode of
+   [`ubiquitous-language-mapping`](../ubiquitous-language-mapping/SKILL.md): correct a definition,
+   code name or label that changed, and point references at the newer folder. A term nothing
+   uses any more gets the status `To Be Deleted`; its row stays.
+7. Delete the old folder with `git rm -r`.
+8. Commit this one replacement per [`commit`](../commit/SKILL.md), as `docs`, so it can be
    reverted alone.
 
 A newer spec that gained scenarios has an outdated `CONTRACT.md`. Say so in the report;
@@ -167,6 +176,7 @@ separately from specs.
 ```
 SDD GC complete.
   Specs: <n> folders deleted, <n> rules carried over, <n> replaced, <n> retired · <before> → <after> folders
+  UL-MAP: <n> terms updated, <n> marked To Be Deleted
   Review rules: <n> moved to tools, <n> removed, <n> merged, <n> corrected
   Source comments still naming a deleted folder: <file:line or none>
   Refresh with /contract: <features whose spec gained scenarios>
