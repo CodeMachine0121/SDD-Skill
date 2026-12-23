@@ -64,13 +64,14 @@ Design the chosen approach. Work out, in this order:
 2. **New components.** For each new class/module, state its single responsibility (its *purpose*), its collaborators, and the PRD scenario(s) it exists to satisfy. Every new class must earn its place; if two proposed classes share one reason to change, merge them.
 3. **Depth check.** For every new or modified boundary, run the diagnostic questions in [../improve-codebase/references/deep-module.md](../improve-codebase/references/deep-module.md). Reject shallow interfaces (caller sequences steps, names with "And/Then", growing parameter lists).
 4. **The axis of change.** Ask: *what is the most likely next requirement, and where would it hit?* Put a seam there — a strategy point, a stable interface, a config surface — so that requirement becomes an addition, not a rewrite. This is the heart of "minimal load for the next engineer" and gets its own section in the output. If the user chose lowest cost, do not build the seam now: record where it would go and the signal that it is time to add it.
-5. **Traceability.** Map each PRD acceptance-criteria scenario to the component(s) that fulfill it, so `/implement` and `/contract` can verify coverage.
+5. **External interface.** State what a user or client sees from outside for every scenario: entry point, input, and the exact visible outcome, including rejections. `/ac-prep` writes black-box tests from this before any code exists, so a route, label or response left out here becomes a guess there.
+6. **Traceability.** Map each PRD acceptance-criteria scenario to the component(s) that fulfill it, so `/implement` and `/contract` can verify coverage.
 
 ---
 
 ### Step 4 — Present for Confirmation
 
-Present a concise draft using the format in [references/arch-summary-format.md](references/arch-summary-format.md): the design goal, the change-scope summary, the new-components table, and the key extensibility decisions.
+Present a concise draft using the format in [references/arch-summary-format.md](references/arch-summary-format.md): the design goal, the change-scope summary, the new-components table, the external interface, and the key extensibility decisions.
 
 If the user's feedback changes the approach → return to **Step 2**; if it changes only the design → revise and re-present. Wait for **"Confirm"** or **"Go"**.
 
@@ -83,7 +84,7 @@ Only after receiving **"Confirm"** or **"Go"**:
 1. Write `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md` using [references/arch-template.md](references/arch-template.md). Use the same feature folder as the PRD.
 2. Fill every section; use domain vocabulary from UL-MAP.md for names. Mark anything undecided `TBD` rather than leaving it blank.
    - When a Jev key is set, a hook has Jev check on every save that each PRD scenario is mapped in the **Traceability** section. If it flags scenarios, map them and save again; if you judge Jev wrong on an item, keep the text and tell the user which item and why — the user decides.
-3. Report: "Architecture written to `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md`. Run `/implement` to build against it (code-first by default)."
+3. Report: "Architecture written to `.sdd/{yyyy-MM-dd}-{feature-slug}/ARCH.md`. Run `/ac-prep` to wrap it in acceptance tests, then `/implement` (code-first by default)."
 
 ---
 

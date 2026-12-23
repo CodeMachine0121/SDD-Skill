@@ -75,7 +75,18 @@ flowchart TD
 
 ---
 
-## 7. Extensibility & Handoff Notes
+## 7. External Interface
+
+What a user or client sees from outside. `/ac-prep` writes black-box tests from this table before the code exists, so be exact.
+
+| Scenario | Entry point | Input | Visible outcome |
+| :--- | :--- | :--- | :--- |
+| [Scenario: happy path] | [route and method / screen / message] | [fields that matter] | [status and body / visible text and its role or label] |
+| [Scenario: exception] | [same] | [...] | [exact rejection] |
+
+---
+
+## 8. Extensibility & Handoff Notes
 
 Written for the engineer who picks this up next and has to add the *next* requirement.
 
@@ -88,7 +99,7 @@ Written for the engineer who picks this up next and has to add the *next* requir
 
 ---
 
-## 8. Traceability
+## 9. Traceability
 
 Every PRD acceptance-criteria scenario maps to the component(s) that fulfill it.
 
@@ -100,7 +111,7 @@ Every PRD acceptance-criteria scenario maps to the component(s) that fulfill it.
 
 ---
 
-## 9. Risks & Open Decisions
+## 10. Risks & Open Decisions
 
 - **Risks / trade-offs:** [where this design accepts a cost, and why it's acceptable].
 - **Open decisions (for implementation):** [anything left `TBD` that `/implement` must resolve].

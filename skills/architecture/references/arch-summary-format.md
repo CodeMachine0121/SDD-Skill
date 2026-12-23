@@ -19,6 +19,9 @@ New components:
 |---|---|---|
 | <name> | <one business thing> | <PRD scenario> |
 
+External interface:
+- <entry point> — <input> → <visible outcome>
+
 Extensibility:
 - Likely next requirement: <what>
 - Seam that absorbs it: <interface / strategy / config>
