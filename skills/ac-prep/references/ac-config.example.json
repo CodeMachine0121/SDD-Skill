@@ -1,0 +1,14 @@
+{
+  "tests": "<folder the user chose>",
+  "test_command": ["<runs only the acceptance tests>"],
+  "app_command": ["<starts the application>"],
+  "ready_url": "http://127.0.0.1:<port>/<health path>",
+  "db": {
+    "name": "<project-name>",
+    "engine": "<postgres | mysql | sqlserver>",
+    "image": "<same version as production>",
+    "migrate": { "run": ["<the project's own migration command>"] },
+    "seed": { "sql": "<folder with shared seed scripts>" },
+    "env": { "<variable the app reads>": "{url}" }
+  }
+}
