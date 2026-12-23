@@ -5,7 +5,7 @@ description: >
   (1) PREPARE, between architecture and implement — turn the PRD's acceptance scenarios
   into black-box tests, prepare a throw-away database and test data, and prove the tests
   fail because the feature is missing; (2) VERIFY, between improve-codebase and contract —
-  run the same tests and report whether they are green. Never edits production code.
+  run the same tests and report whether they are green. Never commits changes to production code.
   Triggered by: "ac-prep", "/ac-prep", "/ac-prep verify", "acceptance tests",
   "prepare AC tests", "verify AC".
 ---
@@ -32,8 +32,11 @@ code exists go red, and must be green once the feature is built.
 - **Black box.** Tests use only what a user or client can reach: pages, API calls,
   messages, files. They never import production code. Read the database only when a
   scenario's outcome cannot be observed any other way.
-- **Never edit production code.** This skill writes tests, test data, `.sdd/ac.json` and
-  `AC-PLAN.md`, nothing else.
+- **Never commit a change to production code.** This skill writes tests, test data,
+  `.sdd/ac.json` and `AC-PLAN.md`. The one exception is a temporary change that points the
+  project at the throw-away database, when environment variables and local settings files
+  cannot: the developer knows and agrees first, and it is undone before the run ends
+  ([ac-db.md](references/ac-db.md)).
 - **The project's tools first.** Language, test framework, database and commands come
   from the project (`CLAUDE.md`, `.claude/rules/`, `AGENTS.md`, `PROJECT.md`, existing
   tests, CI). Anything named here is a suggestion for when neither the project nor the
@@ -90,7 +93,8 @@ Present the table. Wait for **"Confirm"** or **"Go"**. The expected outcomes are
 1. **Database.** The project already has a throw-away one (compose file, Testcontainers,
    a CI service) → use it. Otherwise, if the feature stores data, use the AC-DB script:
    see [references/ac-db.md](references/ac-db.md). It needs Docker; ask before adding it. Before
-   the first `prepare`, confirm with the developer which database the migration command targets.
+   the first migration, tell the developer how the project will be pointed at it and confirm
+   which database the migration command targets.
 2. **Data, in two layers.** *Shared seed*: reference data every scenario needs, part of the
    baseline. *Scenario data*: created by each test from its own `Given`, through the public
    interface when possible. Restore the baseline before each test, so order never matters, and run
@@ -138,8 +142,8 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 
 ### Step 7 — Record and commit
 
-1. Fill in the first-run results in `AC-PLAN.md`. Stop the application and remove the
-   database this stage created.
+1. Fill in the first-run results in `AC-PLAN.md`. Stop the application, remove the
+   database this stage created, and undo any temporary connection change.
 2. Run the project's default tests: still green, acceptance tests not included.
 3. Show the user the result, then commit tests, data and settings per
    [`commit`](../commit/SKILL.md), as one `test` commit. Record its hash in `AC-PLAN.md` as
@@ -150,6 +154,7 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 ## VERIFY
 
 1. Read `AC-PLAN.md` and `.sdd/ac.json`. No plan → stop: "Run `/ac-prep` first."
+   A *Temporary connection change* left by an interrupted run → undo it first, with the developer.
    Uncommitted changes outside `.sdd/` → stop: "Run `/commit` first"; the result must describe a commit.
 2. **Check the tests were not bent.** `git diff <Prepared at>..HEAD -- <test and data paths>`.
    Skip changes the plan already lists as approved. Any other changed expected outcome, removed
@@ -176,8 +181,8 @@ PREPARE is finished only when nothing is `broken` and every `already green` is e
 5. **All green** → ask the user whether to include the tests in the default run and CI. CI has
    no AC-DB script: there the project supplies its own database and sets the same environment
    variables. If yes, remove the marker, run the default tests, and commit.
-6. Record the result and the verified commit in `AC-PLAN.md`. Stop the application and remove
-   the database this stage created, also when tests failed.
+6. Record the result and the verified commit in `AC-PLAN.md`. Stop the application, remove
+   the database this stage created and undo any temporary connection change, also when tests failed.
 
 ---
 
@@ -188,11 +193,13 @@ PREPARE: Acceptance tests ready for "<feature>".
   N scenarios · E e2e · U left to unit tests
   First run: R red · G already green (existing behavior) · 0 broken
   Tests: <folder>   Run: <command>
+  Connected by: <environment | file> — <temporary changes: none | undone: file>
   Next: /implement
 
 VERIFY: <PASS | FAIL> for "<feature>" at <short sha> — P/E green
   Failing: <scenario> — expected <x>, got <y> → <stage>
   Tests changed since prepared: <none | list>
+  Connected by: <environment | file> — <temporary changes: none | undone: file>
   Next: /contract   (or the stages listed above)
 ```
 

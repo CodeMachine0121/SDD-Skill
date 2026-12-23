@@ -19,6 +19,10 @@ Configuration
     env       optional; variables the project's app reads, e.g.
               {"DATABASE_URL": "{url}", "ConnectionStrings__Default": "{adonet}"}
               placeholders: {host} {port} {database} {user} {password} {url} {adonet}
+    connect_by  optional; "env" (default) or "file" when the project reads its address only
+              from a file. Then `prepare` is refused, because the file would still hold the
+              old address: run `down`, `up`, write the file from `env`, then `migrate`,
+              `seed`, `snapshot`.
 
 Usage
   ac_db.py prepare            new container + migrate + seed + snapshot; replaces an existing one
@@ -35,7 +39,7 @@ Safety
   127.0.0.1. The script's own statements and "sql" steps run inside the container.
   A "run" step is the project's own command and connects wherever its settings say: confirm
   which variable it reads before the first `prepare`. The script refuses a "run" step
-  without "env", hides inherited variables that hold a database address, and fails when
+  without "env" (unless connect_by is "file"), hides inherited variables that hold a database address, and fails when
   the AC-DB has no tables after `migrate`. The last check notices a wrong target only
   afterwards; it does not prevent one.
   Use one checkout for one run at a time: commands here do not lock each other out.
@@ -305,6 +309,9 @@ class AcDb:
         self.app_environment = config.get("env") or {}
         if not isinstance(self.app_environment, dict) or not all(isinstance(v, str) for v in self.app_environment.values()):
             raise ConfigError("db.env must map variable names to text")
+        self.connect_by = config.get("connect_by", "env")
+        if self.connect_by not in ("env", "file"):
+            raise ConfigError(f'db.connect_by must be "env" or "file" (got {self.connect_by!r})')
         self.database = database
         # Two checkouts of one project (git worktrees) must not share a database.
         self.container = f"ac-db-{name}-{hashlib.sha256(str(root).encode()).hexdigest()[:6]}"
@@ -417,12 +424,15 @@ class AcDb:
         if step is None:
             return
         if "run" in step:
-            if not self.app_environment:
+            if self.connect_by == "env" and not self.app_environment:
                 raise ConfigError(f"db.{what} runs a project command, but db.env is empty, so nothing points that "
                                   "command at the AC-DB; map the variable it reads")
             code = self.run(step["run"], stdout=sys.stderr)
             if code != 0:
                 raise AcDbError(f"{what} failed with exit code {code}: {' '.join(step['run'])}")
+            if what == "migrate" and self.engine.tables() == 0:
+                raise AcDbError("migrate succeeded but the AC-DB has no tables; it probably ran against ANOTHER database. "
+                                "Find out which one before running anything again, then correct the connection")
             return
         folder = self.root / step["sql"]
         files = sorted(folder.glob("*.sql"))
@@ -447,13 +457,13 @@ class AcDb:
         self.engine.restore()
 
     def prepare(self):
+        if self.connect_by == "file":
+            raise ConfigError("the project reads its address from a file, which still holds the old one; run `down`, `up`, "
+                              "write the address from `env` into the file, then `migrate`, `seed`, `snapshot`")
         # A new container, because logins and roles outlive a dropped database.
         self.down()
         self.up()
         self.step("migrate")
-        if self.steps["migrate"] and self.engine.tables() == 0:
-            raise AcDbError("migrate succeeded but the AC-DB has no tables; it probably ran against ANOTHER database. "
-                            "Find out which one before running anything again, then correct db.env")
         self.step("seed")
         self.snapshot()
 

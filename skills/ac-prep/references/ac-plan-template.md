@@ -23,6 +23,9 @@ Write `.sdd/{yyyy-MM-dd}-{feature-slug}/AC-PLAN.md`:
 ## Stand-ins
 - <outside service> → <local stand-in>
 
+## Temporary connection change
+- <none, or: file, what was changed, how to undo it; removed once undone>
+
 ## Changes since prepared
 - <test> — <what was wrong, what changed, approved by the developer on yyyy-MM-dd>
 ```
